@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scuola Attiva e Democratica</title>
+<meta name="claude:search" content="Sito dei rappresentanti degli studenti di un liceo: sondaggi su cineforum e priorità, bacheca e diritto di proposta, il periodico degli studenti con sommario e PDF, programma del 23 dicembre, date, notizie e contatti, e il programma in 30 punti con lo stato di ogni punto. Design blu e viola con sfondi astratti e pagina del programma nero e oro. Simile al portale di un comitato studentesco.">
+<meta name="description" content="Lo spazio digitale degli studenti del Marsilio Ficino di Figline e Incisa Valdarno: votazioni, proposte, giornale, eventi e il programma dei rappresentanti.">
+<meta name="theme-color" content="#0066CC">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo-sito.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasione: portale di una comunità studentesca, vivace ma ordinato, fedele al tutorial
+   IDEA il manifesto di un'assemblea studentesca: fasce di colore piene, titoli grandi, voci che si incrociano
+   PICTURE per ogni pagina una fascia astratta disegnata; per il programma il medaglione della lista su nero e oro
+   COLOUR bianco, grigio #F2F2F2, blu #0066CC, viola #7B68EE, testo #212121/#000; oro #C9A24A solo per la lista
+   TYPE Montserrat (H1 60 bold, H2 48 bold, H3 36 regular) + Open Sans (H4 22, P1 18, P2 14)
+   LAYOUT header fisso: nome a sinistra, menu al centro, ricerca e accesso a destra; contenuti fino a 1240px; sotto 600px una colonna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111118);--alt:light-dark(#f2f2f2,#1a1a24);--card:light-dark(#ffffff,#1f1f2b);--ink:light-dark(#212121,#e6e6ee);--head:light-dark(#000000,#ffffff);--mute:light-dark(#55555f,#a8a8b8);--line:light-dark(#e6e6ec,#2e2e3c);--blue:#0066CC;--violet:#7B68EE;--link:light-dark(#0066CC,#6fb0ff);--gold:#C9A24A;--goldi:light-dark(#8a6a1c,#e2c27a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;color:var(--head);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,60px);font-weight:700}
+h2{font-size:clamp(30px,4.4vw,48px);font-weight:700}
+h3{font-size:clamp(26px,3vw,36px);font-weight:400}
+.h4{font:400 clamp(19px,2vw,22px)/1.55 "Open Sans",sans-serif}
+.h5{font:700 21px/1.25 Montserrat,sans-serif;letter-spacing:-.01em;color:var(--head);margin:0}
+p{margin:0}
+a{color:var(--link)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:80px max(5vw,16px)}
+.alt{background:var(--alt)}
+.center{text-align:center}
+.lead{color:var(--mute);max-width:62ch}
+.center .lead{margin:14px auto 0}
+.meta{font-size:14px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;border-radius:999px;border:0;background:var(--blue);color:#fff;font:700 18px Montserrat,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--violet)}
+.btn.v{background:var(--violet)}
+.btn.v:hover{background:var(--blue)}
+.btn.big{font-size:20px;min-height:56px;padding:0 34px}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+/* header */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;padding:10px max(3vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px/1.1 Montserrat,sans-serif;color:var(--head);text-decoration:none;flex:1 0 auto}
+.brand svg{flex:none}
+.brand span{white-space:nowrap}
+.nav{display:flex;gap:2px;justify-content:center}
+.nav a{padding:10px 11px;color:var(--ink);text-decoration:none;font-size:16px;border-bottom:3px solid transparent;white-space:nowrap}
+.nav a:hover{color:var(--link)}
+.nav a[aria-current=page]{color:var(--link);border-bottom-color:var(--blue);font-weight:600}
+.tools{display:flex;gap:8px;justify-content:flex-end;flex:1 0 auto}
+.ib{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:600 16px "Open Sans",sans-serif}
+.ib:hover{color:var(--link);border-color:var(--blue)}
+.login{padding:0 16px;background:var(--alt);gap:8px;grid-auto-flow:column}
+.burger{display:none}
+@media(max-width:1360px){.burger{display:inline-grid}.nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg);flex-direction:column;padding:8px max(5vw,16px) 16px;border-bottom:1px solid var(--line)}.nav.open{display:flex}.nav a{padding:12px 4px}}
+@media(max-width:520px){.login span{display:none}.login{padding:0}.brand span{font-size:16px}}
+/* pannelli: ricerca e accesso */
+.panel{position:absolute;right:max(3vw,16px);top:calc(100% + 8px);width:min(520px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,20,80,.18);padding:18px}
+.panel[hidden]{display:none}
+.panel input{width:100%;font:16px "Open Sans",sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--ink)}
+.panel input::placeholder{color:var(--mute)}
+.res{list-style:none;margin:12px 0 0;padding:0;max-height:min(60vh,420px);overflow:auto}
+.res a{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.res a:hover,.res a:focus-visible{background:var(--alt)}
+.res b{display:block;color:var(--head);font-weight:600}
+.res small{color:var(--mute);font-size:14px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px "Open Sans",sans-serif;opacity:.6;cursor:not-allowed;margin-top:14px}
+/* strip con immagine: opacità 80% su nero + velatura nera 25% */
+.strip{position:relative;color:#fff;overflow:hidden;background:#000}
+.strip .art{position:absolute;inset:0;opacity:.8}
+.strip .art svg{width:100%;height:100%;display:block}
+.strip .shade{position:absolute;inset:0;background:rgba(0,0,0,.25)}
+.strip .in{position:relative;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);min-height:400px;display:grid;align-content:center;justify-items:center;text-align:center;gap:16px;padding-block:64px}
+.strip h1,.strip h2{color:#fff}
+.strip .sub{max-width:60ch;color:rgba(255,255,255,.94)}
+.hero .in{min-height:min(720px,88svh);gap:24px;padding-block:80px}
+.hero h1{max-width:16ch}
+.hero .h4{max-width:820px}
+.quote{display:grid;gap:6px}
+.quote q{font:italic 400 clamp(19px,2vw,22px)/1.5 "Open Sans",sans-serif;quotes:"“" "”"}
+.quote cite{font-style:normal;font-size:16px;opacity:.9}
+.bulb{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:#fff;color:var(--violet)}
+/* box attività */
+.grid{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.g3{grid-template-columns:minmax(0,1fr)}}
+.feat{display:grid;grid-template-rows:auto auto 1fr auto;gap:18px;justify-items:center;text-align:center;padding:40px 28px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 10px rgba(0,30,90,.05);transition:transform .2s,box-shadow .2s}
+.feat:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,40,120,.12)}
+.feat .ico{width:60px;height:60px;color:var(--blue)}
+.feat:nth-child(2) .ico{color:var(--violet)}
+.feat p{color:var(--ink)}
+.post{display:grid;grid-template-rows:auto 1fr;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.post .thumb{height:160px;background:#000}
+.post .thumb svg{width:100%;height:100%;display:block;opacity:.85}
+.post .body{display:grid;gap:10px;align-content:start;padding:24px}
+.tag{justify-self:start;display:inline-block;font-size:14px;font-weight:600;padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--violet) 15%,transparent);color:light-dark(#4b3bc4,#b9aeff)}
+.more{background:none;border:0;padding:0;color:var(--link);font:700 16px Montserrat,sans-serif;cursor:pointer;justify-self:start;min-height:36px}
+.full{display:none}
+.post.open .full{display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 36px}
+.chip{min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Open Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.note{font-size:14px;color:var(--mute);margin-top:28px}
+.cta-row{display:flex;justify-content:center;margin-top:40px}
+/* rappresentanti in home */
+.reps{background:#0b0b0f;color:#eee}
+.reps .wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:center}
+.reps img{width:100%;height:auto;display:block}
+.reps h2{color:#fff}
+.reps h2 em{font-style:normal;color:var(--gold)}
+.reps p{color:#cfcfd6;margin-top:16px;max-width:56ch}
+.reps .btn{margin-top:28px;background:var(--gold);color:#111}
+.reps .btn:hover{background:#fff}
+.xmas{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding:0;list-style:none}
+.xmas li{font-size:15px;padding:6px 14px;border:1px solid #3a3424;border-radius:999px;color:#e9dcb8}
+@media(max-width:760px){.reps .wrap{grid-template-columns:minmax(0,1fr);gap:28px;justify-items:center;text-align:center}.reps img{max-width:240px}.xmas{justify-content:center}.reps p{margin-inline:auto}}
+/* passi */
+.steps{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));margin-top:40px}
+.step{padding:30px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.step b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 18px Montserrat,sans-serif;margin-bottom:16px}
+.step:nth-child(2) b{background:var(--violet)}
+.step .h5{margin-bottom:8px}
+.step p{color:var(--mute);font-size:16px}
+/* votazioni */
+.ballot{display:grid;gap:14px;align-content:start;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.ballot .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:16px}
+.track{grid-column:1/-1;height:12px;border-radius:6px;background:var(--alt);overflow:hidden}
+.track i{display:block;height:100%;border-radius:6px;background:var(--blue)}
+.row.win .track i{background:var(--violet)}
+.row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.state{justify-self:start;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px}
+.st-open{background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--link)}
+.st-soon{background:color-mix(in srgb,#e0a100 20%,transparent);color:light-dark(#7a5600,#ffd166)}
+.st-done{background:var(--alt);color:var(--mute)}
+/* proposte */
+.list{display:grid;gap:16px;max-width:900px;margin:0 auto}
+.prop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.prop .n{grid-row:1/4;display:grid;place-items:center;align-content:center;width:72px;height:76px;border-radius:14px;background:color-mix(in srgb,var(--violet) 12%,transparent);color:light-dark(#4b3bc4,#b9aeff);font:800 24px/1 Montserrat,sans-serif}
+.prop .n small{font:600 12px "Open Sans",sans-serif;margin-top:4px}
+.prop p{color:var(--mute);font-size:16px}
+/* eventi */
+.split{display:grid;gap:56px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.ev{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.ev:first-child{border-top:1px solid var(--line)}
+.day{font:800 46px/1 Montserrat,sans-serif;color:var(--blue)}
+.day small{display:block;font:700 14px/1.5 Montserrat,sans-serif;color:var(--violet)}
+.ev p{color:var(--mute);font-size:16px}
+.newsi{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.newsi:first-child{border-top:1px solid var(--line)}
+.newsi p{font-size:16px}
+/* contatti */
+.contact{display:grid;gap:8px;align-content:start;padding:28px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.contact .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--blue);color:#fff;margin-bottom:6px}
+.contact:nth-child(even) .ico{background:var(--violet)}
+.contact p{color:var(--mute);font-size:16px}
+.contact a{font-weight:600;overflow-wrap:anywhere}
+/* programma */
+.prog-hero{background:#0b0b0f;color:#fff;border-bottom:3px solid var(--gold)}
+.prog-hero .in{max-width:1240px;margin:0 auto;padding:56px max(5vw,16px);display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:56px;align-items:center}
+.prog-hero img{width:100%;height:auto;display:block}
+.prog-hero .kick{color:var(--gold);font:600 16px Montserrat,sans-serif}
+.prog-hero h1{color:#fff;margin:10px 0 18px}
+.prog-hero h1 span{color:var(--gold)}
+.prog-hero p{color:#d6d6dc;font-style:italic;max-width:48ch}
+@media(max-width:800px){.prog-hero .in{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:24px}.prog-hero img{max-width:260px}}
+.natale{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);margin-bottom:40px}
+.natale b{display:grid;place-items:center;padding:20px 28px;background:var(--gold);color:#111;font:800 18px/1.2 Montserrat,sans-serif;text-align:center}
+.natale p{padding:20px 24px;align-self:center}
+@media(max-width:600px){.natale{grid-template-columns:minmax(0,1fr)}}
+.secs{display:grid;gap:28px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:860px){.secs{grid-template-columns:minmax(0,1fr)}}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.sec h2{display:flex;gap:14px;align-items:baseline;font-size:22px;padding:18px 24px;background:#0b0b0f;color:#fff;border-bottom:3px solid var(--gold)}
+.sec h2 span{color:var(--gold);font-weight:800}
+.sec ol{list-style:none;margin:0;padding:8px 24px 16px}
+.sec li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.sec li:last-child{border-bottom:0}
+.sec li i{font:700 14px/30px Montserrat,sans-serif;font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--head);color:var(--bg);text-align:center}
+.sec li a{font-size:14px;font-weight:600;white-space:nowrap}
+.team{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin-top:36px}
+.team div{padding:28px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.team ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.team li{font:700 20px Montserrat,sans-serif;color:var(--head)}
+.vote{background:#0b0b0f;color:#fff;text-align:center;padding:56px max(5vw,16px)}
+.vote h2{color:#fff;letter-spacing:.04em}
+.vote h2 span{color:var(--gold)}
+.vote p{font-style:italic;color:#d6d6dc;margin-top:8px}
+/* footer */
+footer{background:#0b0f1e;color:#c9cbe0;padding:56px max(5vw,16px) 32px}
+footer .wrap{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+footer b{color:#fff;font-family:Montserrat,sans-serif}
+footer a{color:#c9cbe0;text-decoration:none;display:block;padding:5px 0;font-size:16px}
+footer a:hover{color:#fff}
+footer .lst{display:flex;gap:14px;align-items:center;margin-top:16px;font-size:15px}
+footer .lst img{width:64px;height:auto}
+footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px solid #23284a;font-size:14px}
+.view[hidden]{display:none}
+@media(max-width:600px){.band{padding:56px 16px}.ev{grid-template-columns:70px minmax(0,1fr);gap:14px}.day{font-size:36px}.strip .in{min-height:340px}}
+@media(prefers-reduced-motion:no-preference){.view{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+/* aggiunte v6: stati, programma della giornata, sondaggi, giornale */
+.badge{display:inline-block;font:700 12px/1 "Open Sans",sans-serif;padding:5px 10px;border-radius:999px;white-space:nowrap;vertical-align:middle}
+.b-ok{background:color-mix(in srgb,#1f9d55 16%,transparent);color:light-dark(#11703b,#7be0a6)}
+.b-wip{background:color-mix(in srgb,#e0a100 20%,transparent);color:light-dark(#7a5600,#ffd166)}
+.b-todo{background:var(--alt);color:var(--mute)}
+.done-list{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.done-list li{display:flex;gap:10px;align-items:baseline;color:#e6e6ea;font-size:16px}
+.done-list .badge{flex:none}
+.prog-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--alt);margin:14px 0 8px}
+.prog-bar i{display:block;height:100%}
+.prog-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--mute)}
+.prog-legend b{color:var(--head);font-variant-numeric:tabular-nums}
+.sec li .badge{margin-left:6px}
+.day23{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,40px);margin-top:40px}
+@media(max-width:860px){.day23{grid-template-columns:minmax(0,1fr)}}
+.sched{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.sched li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sched li:last-child{border-bottom:0}
+.sched time{font:800 20px/1.2 Montserrat,sans-serif;color:var(--blue);white-space:nowrap}
+.sched b{display:block;color:var(--head)}
+.sched span{font-size:15px;color:var(--mute)}
+.facts{display:grid;gap:12px;margin-top:18px}
+.fact{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline;font-size:16px}
+.fact strong{font:800 22px Montserrat,sans-serif;color:var(--violet);white-space:nowrap}
+.opts{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.opts li{padding:10px 14px;border-radius:12px;background:var(--alt);font-size:15px}
+.opts li b{color:var(--head)}
+.paper{display:grid;gap:12px;align-content:start;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.journal{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:48px;align-items:start}
+@media(max-width:820px){.journal{grid-template-columns:minmax(0,1fr)}.journal .cover{max-width:300px;margin:0 auto}}
+.cover img{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 14px 40px rgba(0,20,70,.25)}
+.cover .btn{width:100%;margin-top:18px}
+.toc h3{font:700 14px/1.2 Montserrat,sans-serif;color:var(--violet);letter-spacing:0;margin:22px 0 6px}
+.toc h3:first-child{margin-top:0}
+.toc p{font-size:16px;padding:4px 0}
+.toc p small{color:var(--mute);font-size:14px}
+.cols2{columns:2 280px;column-gap:40px}
+.cols2>*{break-inside:avoid}
+.rules{display:grid;gap:10px;padding-left:20px;margin:12px 0 0;font-size:16px}
+.relax{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.relax div{padding:14px 10px;border-radius:14px;background:var(--alt);text-align:center;font-size:15px}
+.relax b{display:block;font:700 15px Montserrat,sans-serif;color:var(--blue)}
+@media(max-width:600px){.relax{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.install{display:none}
+.install.show{display:inline-flex}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 200 200"><defs>
+<linearGradient id="lr" x1="0.15" y1="0.05" x2="0.85" y2="0.95"><stop offset="0" stop-color="#8B3FD9"/><stop offset=".5" stop-color="#0066CC"/><stop offset="1" stop-color="#16A6E8"/></linearGradient>
+<radialGradient id="li" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a6ddf6"/></radialGradient>
+</defs>
+<circle cx="100" cy="100" r="98" fill="url(#lr)"/>
+<circle cx="100" cy="100" r="74" fill="#fff"/>
+<circle cx="100" cy="100" r="68" fill="url(#li)"/>
+<g stroke="#0066CC" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(-8 100 111)">
+<rect x="77" y="44" width="46" height="67" rx="4" fill="#fff"/>
+<path d="M88 78 L97 88 L113 64" fill="none" stroke="#7B68EE" stroke-width="9"/>
+</g>
+<path d="M58 118 H142 V146 Q142 152 136 152 H64 Q58 152 58 146 Z" fill="#fff"/>
+<path d="M64 104 H136 L146 118 H54 Z" fill="#fff"/>
+<path d="M76 111 H124" stroke-width="7"/>
+<path d="M86 135 H114" stroke-width="6"/>
+</g></symbol></svg>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#home" aria-label="Scuola Attiva e Democratica, home">
+      <svg width="46" height="46" aria-hidden="true"><use href="#logo"/></svg>
+      <span>Scuola Attiva<br>e Democratica</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Menu principale">
+      <a href="#home">Home</a>
+      <a href="#votazioni">Votazioni Online</a>
+      <a href="#proposte">Proposte degli Studenti</a>
+      <a href="#giornale">Giornale degli Studenti</a>
+      <a href="#eventi">Eventi e Notizie</a>
+      <a href="#programma">Il Programma</a>
+    </nav>
+    <div class="tools">
+      <button class="ib" id="sBtn" aria-label="Cerca nel sito" aria-expanded="false" aria-controls="sPanel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <button class="ib login" id="lBtn" aria-expanded="false" aria-controls="lPanel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg><span>Accedi</span></button>
+      <button class="ib burger" id="burger" aria-label="Apri il menu" aria-expanded="false" aria-controls="nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <div class="panel" id="sPanel" hidden>
+    <label class="meta" for="q">Cerca eventi, notizie, articoli e punti del programma</label>
+    <input id="q" type="search" placeholder="Per esempio: tombola, colletta, aula relax" autocomplete="off">
+    <ul class="res" id="res"></ul>
+  </div>
+  <div class="panel" id="lPanel" hidden>
+    <p class="h5">Accedi con Google</p>
+    <p class="meta" style="margin-top:8px">L'accesso con l'account della scuola arriverà insieme alle votazioni online. Servirà a votare una sola volta e a firmare le proposte.</p>
+    <button class="gbtn" disabled><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.2z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.8-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>Accedi con Google (in arrivo)</button>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="strip hero">
+    <div class="art" data-art="waves"></div><div class="shade"></div>
+    <div class="in">
+      <h1>Benvenuti nello spazio digitale degli studenti del Ficino</h1>
+      <p class="h4">È il cuore pulsante della <i>Scuola Attiva e Democratica</i>, la comunità studentesca del Liceo Marsilio Ficino. Qui puoi esprimere la tua voce, proporre idee, partecipare a votazioni cruciali, leggere il nostro giornale scolastico e rimanere aggiornato su tutti gli eventi.</p>
+      <div class="quote"><q>Carpe Diem. Cogliete l'attimo, ragazzi. Rendete straordinarie le vostre vite.</q><cite>– John Keating (Robin Williams - L'attimo fuggente)</cite></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn big" href="#proposte">Inizia la Tua Esperienza!</a><button class="btn big v install" id="installBtn">Installa l'app</button></div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="center"><h2>Esplora le Nostre Attività</h2></div>
+      <div class="grid g3" id="feats" style="margin-top:48px"></div>
+    </div>
+  </div>
+  <div class="band reps">
+    <div class="wrap">
+      <img src="logo.webp" alt="Logo della Lista Ficino 100: medaglione nero con alloro d'oro, 1926–2026, la lista che guarda al futuro" width="640" height="591">
+      <div>
+        <h2>I vostri rappresentanti: <em>Lista Ficino 100</em></h2>
+        <p>Giosuè Bruno Patanè, Maria Vittoria Rossi e Michelle Falsetto, eletti per l'anno 2026/2027 con 30 proposte per i cento anni della scuola. Dopo l'elezione parliamo a nome di tutti gli studenti, anche di chi ha votato altre liste.</p>
+        <ul class="done-list" id="homeDone"></ul>
+        <a class="btn" href="#programma">A che punto è il programma</a>
+      </div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+      <div class="center"><h2>Eventi e Notizie Recenti</h2></div>
+      <div class="grid" id="homeNews" style="margin-top:48px"></div>
+      <div class="cta-row"><a class="btn v" href="#eventi">Vedi Tutti gli Eventi e Notizie</a></div>
+    </div>
+  </div>
+  <div class="strip"><div class="art" data-art="flow"></div><div class="shade"></div>
+    <div class="in" style="min-height:320px"><h2>Hai una domanda?</h2><p class="sub">Passa allo sportello dei rappresentanti: tutti i giorni all'intervallo, nell'aula della quinta liceo. Niente prof, ci siamo solo noi.</p><a class="btn" href="#contatti">Parla con Noi</a></div>
+  </div>
+</section>
+
+<!-- VOTAZIONI -->
+<section class="view" id="v-votazioni" hidden>
+  <div class="strip"><div class="art" data-art="converge"></div><div class="shade"></div>
+    <div class="in"><h1>Votazioni Online</h1><p class="sub">Le decisioni importanti, a partire dalla gita, le scegliete voi: una testa, un voto.</p>
+      <div class="quote"><q>Credo che vivere voglia dire essere partigiani.</q><cite>– Antonio Gramsci, Odio gli indifferenti (1917)</cite></div></div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="center"><h2>Sondaggi in Corso</h2><p class="lead">Per ora si vota su carta, in forma anonima: consegna la scheda al tuo rappresentante di classe. I risultati vanno in bacheca e qui.</p></div>
+      <div class="grid" style="margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))">
+        <div class="ballot"><span class="state st-open">Aperto · liceo</span><p class="h5">Cineforum: scegli tu</p><p class="meta">Documentari e spettacoli da vedere insieme durante le assemblee. Scegli fino a tre titoli, e se preferisci film intero con dibattito, spezzoni e dibattito o solo visione.</p><ul class="opts" id="films"></ul><p class="meta">Alcuni titoli sono in lingua originale con sottotitoli. Ogni proiezione va confermata con il docente.</p></div>
+        <div class="ballot"><span class="state st-open">Aperto</span><p class="h5">Su cosa lavoriamo prima?</p><p class="meta">Scegli le tre proposte del programma che ti stanno più a cuore e numerale 1, 2 e 3. C'è spazio anche per una proposta che non c'è.</p><ul class="opts" id="prio"></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+      <div class="center"><h2>Prossime Votazioni</h2></div>
+      <div class="grid" style="margin-top:40px">
+        <div class="ballot"><span class="state st-done">Decise</span><p class="h5">Le gite del liceo 2026/27</p><ul class="opts" style="grid-template-columns:minmax(0,1fr)"><li><b>1ª, 2ª e 3ª liceo:</b> Lisbona</li><li><b>4ª liceo:</b> Londra, al St. Joseph College, con il gemellaggio della rete Liberi di Educare</li><li><b>5ª liceo:</b> Praga, e Roma alla Camera dei Deputati</li></ul><p class="meta">Date e dettagli in arrivo. Le prossime scelte si faranno con un sondaggio nei gruppi di classe, come promesso nel programma.</p></div>
+        <div class="ballot"><span class="state st-soon">In attesa di approvazione</span><p class="h5">Questionario sul benessere</p><p class="meta">Anonimo, per liceo e medie: come stai, professori, telefono e sonno, rispetto e bullismo, spazi. Si pubblicano solo i risultati complessivi, mai nomi o dati che facciano riconoscere chi risponde.</p></div>
+        <div class="ballot"><span class="state st-soon">In arrivo</span><p class="h5">Voto online con l'account della scuola</p><p class="meta">Stiamo preparando il voto da telefono, una sola volta a testa. Fino ad allora vale la scheda di carta.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROPOSTE -->
+<section class="view" id="v-proposte" hidden>
+  <div class="strip"><div class="art" data-art="burst"></div><div class="shade"></div>
+    <div class="in"><div class="bulb" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+      <h1>Proposte degli Studenti</h1><p class="sub">Hai un'idea per migliorare la scuola o un problema da segnalare? Le leggiamo tutte. Rispondiamo a tutte.</p></div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="center"><h2>La Bacheca Idee e Segnalazioni</h2><p class="lead">In corridoio, curata dai rappresentanti. Stiamo liberando lo spazio: a breve la trovi montata.</p></div>
+      <div class="steps">
+        <div class="step"><b>1</b><p class="h5">Prendi un foglietto</p><p>Verde per una proposta, rosso per una segnalazione.</p></div>
+        <div class="step"><b>2</b><p class="h5">Scrivi e firma</p><p>Con nome e classe: senza, non possiamo risponderti.</p></div>
+        <div class="step"><b>3</b><p class="h5">Appendilo in bacheca</p><p>Entro due settimane trovi la risposta scritta sullo stesso foglietto, anche quando è no.</p></div>
+      </div>
+      <div class="grid" style="margin-top:28px">
+        <div class="paper"><p class="h5">Poche regole</p><ul class="rules"><li>Firma sempre con nome e classe.</li><li>Niente offese, niente nomi di compagni o prof.</li><li>Guasti e problemi li portiamo in segreteria ogni venerdì.</li><li>Si appendono solo i foglietti: il resto lo togliamo.</li></ul></div>
+        <div class="paper"><p class="h5">Preferisci dirlo a voce?</p><p>Passa allo sportello dei rappresentanti, tutti i giorni all'intervallo nell'aula della quinta liceo. Niente prof: ci siamo solo noi.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+      <div class="center"><h2>Il Diritto di Proposta</h2><p class="lead">Una proposta firmata dalla maggioranza degli studenti del liceo riceve dal Consiglio d'istituto una risposta scritta e motivata entro 30 giorni. Lo abbiamo chiesto come nuovo articolo del Regolamento d'istituto.</p></div>
+      <div class="grid g3" style="margin-top:40px">
+        <div class="step" style="text-align:center"><p style="font:800 clamp(44px,6vw,64px)/1 Montserrat,sans-serif;color:var(--blue)">30</p><p class="h5" style="margin-top:8px">firme servono</p><p>la metà più uno dei 58 studenti del liceo</p></div>
+        <div class="step" style="text-align:center"><p style="font:800 clamp(44px,6vw,64px)/1 Montserrat,sans-serif;color:var(--violet)">30</p><p class="h5" style="margin-top:8px">giorni per rispondere</p><p>dal protocollo in segreteria</p></div>
+        <div class="step" style="text-align:center"><p style="font:800 clamp(44px,6vw,64px)/1 Montserrat,sans-serif;color:var(--blue)">0</p><p class="h5" style="margin-top:8px">proposte finora</p><p>la prima può essere la tua</p></div>
+      </div>
+      <p class="note center">Le firme si raccolgono all'intervallo, mai durante le lezioni, su un foglio per classe. L'elenco dei firmatari è riservato e serve solo a contare le firme.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GIORNALE -->
+<section class="view" id="v-giornale" hidden>
+  <div class="strip"><div class="art" data-art="net"></div><div class="shade"></div>
+    <div class="in"><h1>Giornale degli Studenti</h1><p class="sub">La voce della nostra comunità, scritta da studenti per studenti.</p></div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="center" style="margin-bottom:48px"><h2>I Giardini di Kensington</h2><p class="lead">Il periodico degli studenti del Marsilio Ficino.</p></div>
+      <div class="journal">
+        <div class="cover"><img src="kensington-2025.webp" alt="Copertina de I giardini di Kensington, numero 1 del 2025, con la Notte stellata di Van Gogh" width="640" height="911"><a class="btn" href="kensington-2025.pdf" target="_blank" rel="noopener">Leggi il numero</a><p class="meta center" style="margin-top:8px">PDF, 64 pagine, 16 MB</p></div>
+        <div><p class="h5">Numero 1 · 2025: il sommario</p><div class="toc cols2" id="toc" style="margin-top:18px"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+      <div class="center"><h2>Il Prossimo Numero</h2><p class="lead">Numero unico per l'anno 2026/27, insieme alle scuole della rete. Al Ficino ci sarà anche un pezzo sui cento anni della nostra scuola.</p></div>
+      <div class="grid" style="margin-top:40px">
+        <div class="paper"><p class="h5">Le rubriche</p><ul class="rules" id="rubriche"></ul></div>
+        <div class="paper"><p class="h5">Vuoi scrivere?</p><ul class="rules"><li>Consegna al docente coordinatore del progetto, prof. Bruno Meucci, <b>entro il 6 gennaio 2027</b>.</li><li>File Word (.doc o .docx), mai PDF.</li><li>Al massimo due pagine e mezzo, Times New Roman corpo 12.</li><li>In cima: titolo, eventuale sottotitolo, nome, classe e scuola.</li><li>Titoli di libri e film in corsivo; citazioni tra virgolette basse «così».</li><li>Immagini grandi in fondo all'articolo, con didascalia.</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTI E NOTIZIE + CONTATTI -->
+<section class="view" id="v-eventi" hidden>
+  <div class="strip"><div class="art" data-art="flow"></div><div class="shade"></div>
+    <div class="in"><h1>Eventi e Notizie</h1><p class="sub">Assemblee, iniziative, scadenze e tutto quello che succede a scuola.</p></div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="center"><h2>Mercoledì 23 Dicembre</h2><p class="lead">L'ultimo giorno prima delle vacanze: medie e liceo insieme.</p></div>
+      <div class="day23">
+        <ol class="sched">
+          <li><time>8:10</time><div><b>Lezione</b><span>prime tre ore: 8:10–9:50 e 10:10–11:00, intervallo 9:50–10:10</span></div></li>
+          <li><time>11:15</time><div><b>«Francesco, uno di noi che divenne Santo: l'alba della fine»</b><span>Spettacolo teatrale per l'anno del centenario, nella Chiesa di San Francesco. Scritto e diretto da Alessandro Calonaci, produzione Teatro Aurora di Scandicci. Aperto a tutti.</span></div></li>
+          <li><time>12:30</time><div><b>Pranzo di Natale con tombola</b><span>e premiazione del concorso «La classe più bella»</span></div></li>
+          <li><time>13:30</time><div><b>Uscita</b><span>e buone vacanze, fino al 6 gennaio</span></div></li>
+        </ol>
+        <div>
+          <p class="h5">Pranzo e tombola</p>
+          <div class="facts">
+            <div class="fact"><strong>10 €</strong><span>a persona: primo, secondo e contorno. Adesione e quota entro <b>venerdì 18 mattina</b>.</span></div>
+            <div class="fact"><strong>1 €</strong><span>offerta minima a cartella per la tombola. Il ricavato resta nella cassa degli studenti.</span></div>
+          </div>
+          <p class="h5" style="margin-top:28px">Il concorso «La classe più bella»</p>
+          <p style="font-size:16px;margin-top:8px">Ogni classe decora la sua aula con quello che ha a casa, entro <b>lunedì 21</b>. <b>Martedì 22</b> passano tre docenti della giuria e votano da 1 a 10 creatività, «fatto con poco» e cura e ordine. Alla classe vincitrice panettone o pandoro, cioccolatini e caramelle per tutti. Sui muri solo nastro di carta, niente fiamme né candele, uscite e termosifoni liberi.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap split">
+      <div><h2 style="margin-bottom:28px">Prossime Date</h2><div id="events"></div></div>
+      <div><h2 style="margin-bottom:28px">Notizie</h2><div id="news"></div></div>
+    </div>
+  </div>
+  <div class="band" id="contatti">
+    <div class="wrap">
+      <div class="center"><h2>Contatti</h2><p class="lead">Problemi, proposte, domande: i rappresentanti sono qui per ascoltarti.</p></div>
+      <div class="grid" id="contacts" style="margin-top:40px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMMA -->
+<section class="view" id="v-programma" hidden>
+  <div class="prog-hero">
+    <div class="in">
+      <img src="logo.webp" alt="Logo della Lista Ficino 100" width="640" height="591">
+      <div>
+        <p class="kick">Rappresentanti degli studenti 2026/2027</p>
+        <h1>Il nostro <span>programma</span></h1>
+        <p>30 proposte concrete per i cento anni della nostra scuola. Pensate con voi, realizzabili insieme ai docenti. Qui sotto, punto per punto, a che punto siamo.</p>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="paper" style="margin-bottom:40px"><p class="h5">A che punto siamo</p><div class="prog-bar" id="pbar"></div><div class="prog-legend" id="pleg"></div></div>
+      <div class="secs" id="secs"></div>
+      <div class="team">
+        <div><p class="meta">Rappresentanti d'istituto · Lista Ficino 100</p><ul><li>Giosuè Bruno Patanè</li><li>Maria Vittoria Rossi</li><li>Michelle Falsetto</li></ul></div>
+        <div><p class="meta">Parlamento Regionale degli Studenti</p><ul><li>Alessandro Becattini</li><li>Greta Fabbrucci</li></ul></div>
+        <div><p class="meta">Consulta provinciale degli studenti</p><ul><li>Ludovico De Vincenzi</li><li>Samuele Elisi Ollisi</li></ul></div>
+      </div>
+      <div class="paper" style="margin-top:28px"><p class="h5">Come lavoriamo</p><ul class="rules"><li><b>Prima i fatti, poi le richieste.</b> Ogni risultato si comunica subito; le promesse non si ripetono, si mostrano i fatti.</li><li><b>Tutto per iscritto.</b> Ogni richiesta alla scuola è breve, firmata e con una data di risposta attesa.</li><li><b>Soldi solo con ricevuta.</b> Le quote le custodisce la segreteria e ogni spesa va nel rendiconto con lo scontrino.</li><li><b>Una voce sola.</b> Parliamo a nome di tutti gli studenti, anche di chi ha votato altre liste.</li></ul></div>
+    </div>
+  </div>
+  <div class="vote"><h2>Lista <span>Ficino 100</span></h2><p>La lista che guarda al futuro</p></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b style="display:flex;align-items:center;gap:10px"><svg width="40" height="40" aria-hidden="true"><use href="#logo"/></svg>Scuola Attiva e Democratica</b><p style="margin-top:8px;font-size:16px">Il sito dei rappresentanti degli studenti del Marsilio Ficino.</p>
+      <div class="lst"><img src="logo-s.webp" alt="" width="128" height="118"><span>Rappresentanti 2026/2027:<br>Lista Ficino 100</span></div></div>
+    <div><b>Sezioni</b><a href="#votazioni">Votazioni Online</a><a href="#proposte">Proposte degli Studenti</a><a href="#giornale">Giornale degli Studenti</a><a href="#eventi">Eventi e Notizie</a><a href="#programma">Il Programma</a><a href="#contatti">Contatti</a></div>
+    <div><b>Istituto Paritario Marsilio Ficino</b><p style="font-size:16px;margin-top:8px">Piazza San Francesco d'Assisi 10<br>50063 Figline e Incisa Valdarno (FI)</p><a href="tel:+390559153800">Segreteria 055 9153800</a><a href="https://istitutomarsilioficino.edu.it/" target="_blank" rel="noopener">istitutomarsilioficino.edu.it</a><a href="https://www.instagram.com/istitutoficino/" target="_blank" rel="noopener">Instagram @istitutoficino</a></div>
+  </div>
+  <p class="fine">Sito curato dai rappresentanti degli studenti: non è il sito ufficiale della scuola. Fondata nel 1926, la nostra scuola compie cento anni.</p>
+</footer>
+
+<script>
+{
+const IC={
+paper:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 12h7M7 15h4"/></svg>',
+vote:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h16v7H4z"/><path d="M7 13V4h10v9"/><path d="m9.5 8.5 2 2 3.5-4"/></svg>',
+bulb:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+mail:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>',
+desk:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21c.8-3.6 3.8-5.5 8-5.5s7.2 1.9 8 5.5"/><circle cx="12" cy="8" r="4"/></svg>',
+board:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M7 21l2-4M17 21l-2-4M7 8h5M7 11h8"/></svg>',
+group:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.6"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5M15 15.2c2.8-.4 5.2 1 6 4.3"/></svg>',
+school:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5 10v10h14V10M10 20v-5h4v5"/></svg>'
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+
+/* ---------- sfondi astratti generati ---------- */
+const rnd=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
+const defs=(id,a,b)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><filter id="${id}b"><feGaussianBlur stdDeviation="18"/></filter></defs>`;
+const ART={
+waves(id){let p='';for(let i=0;i<7;i++){const y=260+i*55,a=60+i*12;p+=`<path d="M-50 ${y} C 300 ${y-a}, 600 ${y+a}, 900 ${y-20} S 1400 ${y-a}, 1700 ${y+30} V 1000 H -50 Z" fill="${i%2?'#7B68EE':'#0066CC'}" opacity="${.18+i*.05}"/>`}
+ return `${defs(id,'#0a2a6e','#3b2a8f')}<rect width="1600" height="900" fill="url(#${id})"/><g filter="url(#${id}b)"><circle cx="1200" cy="180" r="220" fill="#7B68EE" opacity=".55"/><circle cx="300" cy="120" r="180" fill="#0066CC" opacity=".6"/></g>${p}<path d="M-50 560 C 400 440, 800 700, 1650 470" stroke="#fff" stroke-width="2" fill="none" opacity=".35"/>`},
+net(id){const r=rnd(7),pts=[];for(let i=0;i<46;i++)pts.push([r()*1600,r()*900]);let l='';pts.forEach((a,i)=>pts.slice(i+1).forEach(b=>{const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<260)l+=`<line x1="${a[0]|0}" y1="${a[1]|0}" x2="${b[0]|0}" y2="${b[1]|0}" stroke="#fff" stroke-opacity="${(.35*(1-d/260)).toFixed(2)}"/>`}));
+ return `${defs(id,'#123a7a','#4a3aa8')}<rect width="1600" height="900" fill="url(#${id})"/><g filter="url(#${id}b)"><circle cx="1250" cy="300" r="260" fill="#7B68EE" opacity=".5"/></g><g stroke-width="1.4">${l}</g>${pts.map(p=>`<circle cx="${p[0]|0}" cy="${p[1]|0}" r="3" fill="#fff" opacity=".7"/>`).join('')}`},
+converge(id){let s='';for(let i=0;i<9;i++){const k=1-i/9;s+=`<circle cx="800" cy="450" r="${60+i*95}" fill="none" stroke="${i%2?'#9d8cff':'#5aa8ff'}" stroke-width="${2+i}" opacity="${(.15+.5*k).toFixed(2)}"/>`}
+ for(let i=0;i<6;i++){const a=i*Math.PI/3+.3,x=800+Math.cos(a)*560,y=450+Math.sin(a)*560;s+=`<path d="M${x|0} ${y|0} L800 450" stroke="#fff" stroke-opacity=".22" stroke-width="2"/><polygon points="${x|0},${(y-40)|0} ${(x+40)|0},${(y+30)|0} ${(x-40)|0},${(y+30)|0}" fill="#7B68EE" opacity=".45"/>`}
+ return `${defs(id,'#073a86','#2a1f7a')}<rect width="1600" height="900" fill="url(#${id})"/><g filter="url(#${id}b)"><circle cx="800" cy="450" r="160" fill="#fff" opacity=".3"/></g>${s}`},
+burst(id){const r=rnd(42);let s='';for(let i=0;i<64;i++){const a=r()*Math.PI*2,l=200+r()*760,x=800+Math.cos(a)*l,y=450+Math.sin(a)*l,mx=800+Math.cos(a+.3)*l*.5,my=450+Math.sin(a+.3)*l*.5;s+=`<path d="M800 450 Q${mx|0} ${my|0} ${x|0} ${y|0}" stroke="${['#8fd3ff','#b9aeff','#ffe28a','#5fe0d0'][i%4]}" stroke-opacity="${(.15+r()*.35).toFixed(2)}" stroke-width="${(1+r()*2.5).toFixed(1)}" fill="none"/>`}
+ return `${defs(id,'#0a3d8f','#4b2fa0')}<rect width="1600" height="900" fill="url(#${id})"/><g filter="url(#${id}b)"><circle cx="800" cy="450" r="220" fill="#ffe9a8" opacity=".4"/></g>${s}`},
+flow(id){const r=rnd(99);let s='';for(let x=0;x<1600;x+=80)s+=`<line x1="${x}" y1="0" x2="${x+200}" y2="900" stroke="#fff" stroke-opacity=".08"/>`;
+ for(let i=0;i<14;i++){const y=60+i*60;s+=`<path d="M-20 ${y} C 400 ${y+r()*120-60}, 900 ${y+r()*120-60}, 1620 ${y+r()*80-40}" stroke="${i%3?'#5aa8ff':'#b9aeff'}" stroke-opacity="${(.2+r()*.3).toFixed(2)}" stroke-width="2" fill="none"/>`;for(let j=0;j<3;j++)s+=`<circle cx="${(r()*1600)|0}" cy="${y}" r="${(2+r()*4).toFixed(1)}" fill="#fff" opacity=".6"/>`}
+ return `${defs(id,'#0b2f70','#33287e')}<rect width="1600" height="900" fill="url(#${id})"/><g filter="url(#${id}b)"><circle cx="250" cy="700" r="240" fill="#7B68EE" opacity=".45"/><circle cx="1350" cy="150" r="200" fill="#0066CC" opacity=".55"/></g>${s}`}
+};
+let n=0;
+const art=k=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[k]('g'+(n++))}</svg>`;
+document.querySelectorAll('[data-art]').forEach(el=>el.innerHTML=art(el.dataset.art));
+
+/* ---------- contenuti reali ---------- */
+const FEATS=[
+ ['paper','Giornale degli Studenti','«I giardini di Kensington», il periodico degli studenti: leggi l\'ultimo numero e scrivi per il prossimo.','#giornale'],
+ ['vote','Votazioni Online','Cineforum, priorità del programma e presto la gita: le decisioni importanti le scegliete voi.','#votazioni'],
+ ['bulb','Proposte degli Studenti','Foglietto verde in bacheca o sportello all\'intervallo. Con 30 firme il Consiglio d\'istituto deve risponderti.','#proposte']];
+/* stato di ogni punto: ok = fatto, wip = in corso, todo = da avviare */
+const PROG=[
+ ['I','Partecipazione',[['ok','**Sportello sempre aperto:** parla con i rappresentanti quando vuoi'],['wip','**Bacheca in corridoio** per proposte e segnalazioni'],['wip','**Questionario anonimo** sul benessere, due volte l\'anno'],['wip','**Gita e decisioni importanti** scelte da voi, con sondaggi nei gruppi di classe'],['wip','**Diritto di proposta:** con le firme del 50% + 1 degli studenti, il Consiglio d\'istituto deve rispondere entro 30 giorni']]],
+ ['II','Didattica e orientamento',[['wip','**Massimo 2** tra verifiche e interrogazioni al giorno, **3 compiti** in classe a settimana'],['todo','**Riscontro anonimo** e costruttivo sulle lezioni'],['todo','**Lezioni a parti invertite:** spieghi tu un argomento che ti appassiona'],['todo','**Assemblee di attualità** con ospiti scelti anche da noi'],['todo','**Orientamento universitario serio**, con l\'Università di Firenze ed ex studenti'],['todo','**Olimpiadi interne** di matematica, cultura generale e scacchi'],['todo','Le attività che organizzi **riconosciute nel curriculum**']]],
+ ['III','Benessere e spazi',[['wip','**Ping pong accessibile a tutti:** racchette nuove già comprate. Con la colletta anche biliardino e profumatori nei bagni'],['wip','**Colletta annuale** (massimo 5 €) per i progetti decisi da voi'],['ok','**Aula relax a turni:** ogni classe almeno un giorno a settimana'],['todo','**Angolo biblioteca** per prendere e lasciare libri'],['todo','**Incontri in classe con lo psicologo** della scuola']]],
+ ['IV','Attività culturali',[['wip','**Cineforum di attualità:** più film in contemporanea, scegli tu la sala'],['todo','**Forum di attualità:** una giornata di conferenze e confronto'],['wip','**Giornalino** «I giardini di Kensington» online'],['todo','**Sezione giovani** al Festival della Cultura Umanistica']]],
+ ['V','Centenario ed eventi',[['wip','**Concorso di decorazioni natalizie** e pranzo a scuola il 23 dicembre'],['todo','**Mostra o documentario** sui cento anni della scuola'],['todo','**Spettacolo teatrale** del centenario'],['wip','**Notte bianca gratuita:** cinema, musica, giochi e teatro'],['todo','**Capsula del tempo** da riaprire nel 2046']]],
+ ['VI','Solidarietà',[['todo','**Volontariato** in oratorio e nelle strutture vicine'],['todo','**Fondo di solidarietà** perché nessuno resti escluso dalle gite'],['todo','**Borse di studio** «Adotta uno studente»'],['todo','**Mercatino dei libri usati** a metà prezzo, a fine maggio']]]];
+const ST={ok:['Fatto','b-ok'],wip:['In corso','b-wip'],todo:['Da avviare','b-todo']};
+const ONSITE={1:'#contatti',2:'#proposte',4:'#votazioni',5:'#proposte',18:'#votazioni',20:'#giornale',22:'#eventi'};
+const DONE=[['ok','Sportello aperto tutti i giorni all\'intervallo'],['ok','Racchette nuove per il ping pong'],['ok','Aula relax a turni, una classe al giorno'],['ok','Concorso natalizio approvato dalla direzione'],['wip','Colletta per biliardino e profumatori, fino al 15 gennaio'],['wip','Bacheca Idee e segnalazioni: stiamo liberando lo spazio']];
+const NEWS=[
+ {d:'Dicembre 2026',t:'Colletta per il biliardino e i profumatori',x:'6 € a testa, solo per chi non li ha versati l\'anno scorso, entro venerdì 15 gennaio. È volontaria e aperta anche alle medie. Dai la quota al tuo rappresentante di classe: la porta in segreteria, che firma una ricevuta. In bacheca ogni spesa, con gli scontrini. Il biliardino è già approvato dal Consiglio d\'istituto.',art:'burst'},
+ {d:'Dicembre 2026',t:'Aula relax: i turni',x:'All\'intervallo l\'aula è di una classe al giorno: lunedì le medie, martedì la 1ª liceo, mercoledì 2ª e 3ª insieme, giovedì la 5ª, venerdì la 4ª. Se la classe del giorno non la usa, il diritto passa a quella del giorno dopo. Racchette e palline tornano al loro posto prima della campanella.',art:'converge'},
+ {d:'Novembre 2026',t:'Sportello dei rappresentanti aperto',x:'Tutti i giorni all\'intervallo, nell\'aula della quinta liceo. Chi ha un problema, una proposta o una domanda può venire lì e ci trova. Niente prof: ci siamo solo noi.',art:'waves'},
+ {d:'Novembre 2026',t:'Racchette nuove per il ping pong',x:'Comprate con i 110 € rimasti nella cassa dall\'anno scorso. Il tavolo c\'era già: ora il ping pong è davvero per tutti.',art:'flow'},
+ {d:'Novembre 2026',t:'Calendario delle prove in ogni classe',x:'Prima di fissare una verifica o un\'interrogazione programmata, i prof la segnano sul calendario appeso in classe: massimo due prove al giorno, visibili a tutti i docenti.',art:'net'}];
+const EVENTS=[
+ {d:'2026-12-18',t:'Ultimo giorno per il pranzo del 23',w:'Venerdì mattina',x:'Adesione e quota di 10 € a persona.'},
+ {d:'2026-12-21',t:'Ultimo giorno per decorare la classe',w:'Concorso «La classe più bella»',x:'Rimettere in ordine entro l\'ultimo giorno prima delle vacanze.'},
+ {d:'2026-12-22',t:'Passa la giuria del concorso',w:'Tre docenti scelti dalla direzione',x:'Voti da 1 a 10 su creatività, fatto con poco, cura e ordine.'},
+ {d:'2026-12-23',t:'Spettacolo, pranzo di Natale e tombola',w:'Chiesa di San Francesco e scuola',x:'Spettacolo alle 11:15, pranzo alle 12:30, premiazione del concorso, uscita alle 13:30.'},
+ {d:'2027-01-15',t:'Chiude la colletta',w:'Venerdì',x:'I rappresentanti di classe portano le ultime quote e i fogli in segreteria.'},
+ {d:'2027-01-18',t:'Si sceglie e si ordina il biliardino',w:'In base al totale raccolto',x:'Montaggio e inaugurazione a fine gennaio, con il rendiconto in bacheca.'}];
+const FILMS=[['Food for Profit','cibo, allevamenti intensivi e soldi pubblici'],['Eating Our Way to Extinction','cosa mangiamo e cosa succede al pianeta'],['The Game Changers','sport, alimentazione e prestazioni degli atleti'],['NAZA','militari raccontano come si decidono gli attacchi su una popolazione civile'],['No Other Land','un villaggio che rischia di sparire, raccontato da due amici · Oscar 2025'],['The Gatekeepers','sei ex capi dei servizi segreti raccontano le loro scelte'],['Citizenfour','Snowden e la sorveglianza di massa · Oscar 2015'],['The Six Billion Dollar Man','Assange, Wikileaks e la libertà di stampa'],['Assange · Colpirne uno per educarne cento','spettacolo teatrale'],['Why We Fight','l\'industria delle armi e le guerre americane'],['Dirty Wars','le guerre segrete degli Stati Uniti nel mondo'],['Coup 53','il colpo di Stato in Iran organizzato da CIA e servizi britannici'],['The Fog of War','il ministro della Difesa racconta le sue scelte sul Vietnam · Oscar 2004'],['Inside Job','chi ha causato la crisi finanziaria del 2008 · Oscar 2011'],['The Great Hack','i nostri dati usati per influenzare il voto']];
+const PRIO=['Notte bianca del centenario','Cineforum','Aula relax a turni','Forum di attualità con ospiti','Orientamento universitario','Olimpiadi interne','Mercatino dei libri usati','Spettacolo teatrale','Incontri con lo psicologo','Lezioni a parti invertite','Volontariato','Diritto di proposta'];
+const TOC=[['Primo piano',[['Catastrofi naturali: siamo noi il problema?','Miriam Breschi, Zoe Samuelli, Gemma Torricelli']]],['Frontiere della scienza',[['La scoperta degli ultimi pianeti','Benedetto Morandi'],['I paradossi: quando la logica si contraddice','Giulia Wnekowicz']]],['Per non dimenticare',[['Joe Barone: un visionario per la Fiorentina','Angelica Agnoloni']]],['La scuola siamo noi',[['Intervista al Preside della nostra scuola','Michelangelo Fatai'],['A cosa serve la filosofia?','rispondono gli alunni di III Liceo'],['Una staffetta per le scuole Marsilio Ficino','Giovanni Meucci']]],['Il dibattito delle idee',[['La guerra in Ucraina e il genocidio del popolo palestinese','Giosuè Bruno Patanè'],['Julius Evola e il mondo della tradizione','Brando Dei'],['L\'emancipazione femminile dal punto di vista spirituale','Angelo Dukha Kaven'],['La costante ricerca di un\'illusoria felicità','Alessandro M. Ferrini'],['Il declino del fine nobile: musica e modernità','Francesco Loliva']]],['Cineforum e consigli di lettura',[['Povere Creature!','Francesca Mariani'],['Julius Evola, «Rivolta contro il mondo moderno»','Brando Dei'],['Yukio Mishima, «Vita in vendita»','Francesca Mariani']]],['Quattro passi nel mistero',[['Il caso P. Diddy','Maria Vittoria Rossi']]],['Saranno famosi',[['Tra passato e presente: la mia storia nella danza','Ginevra Pugliese']]],['Il mio primo giornalino',[['Animali e piante, minerali, il Diavolo delle Tofane e interviste lampo','gli alunni della I media']]],['Un mondo di parole',[['Ed Gein, Katia e la sua rinascita, Fnaf, Rispetto, Caravaggio','autori vari']]]];
+const RUBRICHE=['Primo piano: fatti e problemi di attualità','Lo sguardo dei giovani','La scuola siamo noi','Curare l\'anima: psicologia, emozioni, crescita','Scuole in rete: «La nostra scuola compie 100 anni»','Frontiere della scienza','Per non dimenticare','Il dibattito delle idee','Riflessioni d\'autore','Crimini e misteri','Film e libri consigliati'];
+const CONTACTS=[
+ ['desk','Sportello dei rappresentanti','Problemi, proposte o domande: vieni e ci trovi.','Tutti i giorni all\'intervallo, aula della quinta liceo',''],
+ ['board','Bacheca Idee e segnalazioni','Foglietto verde per le proposte, rosso per le segnalazioni, sempre firmato. Risposta entro due settimane.','In corridoio, in allestimento','#proposte'],
+ ['group','Il tuo rappresentante di classe','Riporta gli annunci in classe, raccoglie le quote della colletta e ti aiuta con le firme.','Chiedi in classe',''],
+ ['mail','Email dei rappresentanti','Per proposte, segnalazioni e domande, se preferisci scrivere.','rappresentanti.ficino@gmail.com','mailto:rappresentanti.ficino@gmail.com'],
+ ['mail','Redazione del giornale','Per scrivere su «I giardini di Kensington»: articoli al docente coordinatore entro il 6 gennaio.','Prof. Bruno Meucci','#giornale'],
+ ['school','Segreteria della scuola','Per le quote della colletta e le ricevute firmate.','055 9153800','tel:+390559153800']];
+
+/* ---------- render ---------- */
+const $=id=>document.getElementById(id);
+$('feats').innerHTML=FEATS.map(f=>`<div class="feat">${IC[f[0]]}<h3>${f[1]}</h3><p>${f[2]}</p><a class="btn" href="${f[3]}">Scopri di più</a></div>`).join('');
+$('homeDone').innerHTML=DONE.map(d=>`<li><span class="badge ${ST[d[0]][1]}">${ST[d[0]][0]}</span>${esc(d[1])}</li>`).join('');
+const card=a=>`<article class="post"><div class="thumb">${art(a.art)}</div><div class="body"><p class="meta">${esc(a.d)}</p><p class="h5">${esc(a.t)}</p><p style="font-size:16px">${esc(a.x)}</p></div></article>`;
+$('homeNews').innerHTML=NEWS.slice(0,3).map(card).join('');
+$('films').innerHTML=FILMS.map(f=>`<li><b>${esc(f[0])}</b><br>${esc(f[1])}</li>`).join('');
+$('prio').innerHTML=PRIO.map(p=>`<li><b>${esc(p)}</b></li>`).join('');
+$('toc').innerHTML=TOC.map(s=>`<div><h3>${esc(s[0])}</h3>${s[1].map(a=>`<p>${esc(a[0])}<br><small>${esc(a[1])}</small></p>`).join('')}</div>`).join('');
+$('rubriche').innerHTML=RUBRICHE.map(r=>`<li>${esc(r)}</li>`).join('');
+const mesi=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const today=new Date();today.setHours(0,0,0,0);
+const upcoming=EVENTS.filter(e=>{const[y,m,d]=e.d.split('-').map(Number);return new Date(y,m-1,d)>=today});
+$('events').innerHTML=(upcoming.length?upcoming:EVENTS.slice(-2)).map(e=>{const[y,m,d]=e.d.split('-').map(Number);return `<div class="ev"><div class="day">${d}<small>${mesi[m-1]} ${y}</small></div><div><p class="h5">${esc(e.t)}</p><p class="meta" style="margin:4px 0 6px">${esc(e.w)}</p><p>${esc(e.x)}</p></div></div>`}).join('');
+$('news').innerHTML=NEWS.map(x=>`<div class="newsi"><p class="meta">${esc(x.d)}</p><p class="h5">${esc(x.t)}</p><p>${esc(x.x)}</p></div>`).join('');
+$('contacts').innerHTML=CONTACTS.map(c=>`<div class="contact"><div class="ico">${IC[c[0]]}</div><p class="h5">${esc(c[1])}</p><p>${esc(c[2])}</p>${c[4]?`<a href="${c[4]}">${esc(c[3])}</a>`:`<b style="color:var(--head);font-size:16px">${esc(c[3])}</b>`}</div>`).join('');
+let k=0;const cnt={ok:0,wip:0,todo:0};
+$('secs').innerHTML=PROG.map(s=>`<div class="sec"><h2><span>${s[0]}</span>${s[1]}</h2><ol>${s[2].map(([st,t])=>{k++;cnt[st]++;return `<li><i>${k}</i><span>${md(t)} <span class="badge ${ST[st][1]}">${ST[st][0]}</span>${ONSITE[k]?` <a href="${ONSITE[k]}">sul sito</a>`:''}</span></li>`}).join('')}</ol></div>`).join('');
+$('pbar').innerHTML=[['ok','#1f9d55'],['wip','#e0a100']].map(([s,c])=>`<i style="width:${cnt[s]/k*100}%;background:${c}"></i>`).join('');
+$('pleg').innerHTML=`<span><b>${cnt.ok}</b> fatti</span><span><b>${cnt.wip}</b> in corso</span><span><b>${cnt.todo}</b> da avviare</span><span>su ${k} punti</span>`;
+
+/* ---------- ricerca ---------- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\*/g,'');
+const IDX=[
+ ...['home|Home','votazioni|Votazioni Online','proposte|Proposte degli Studenti','giornale|Giornale degli Studenti','eventi|Eventi e Notizie','contatti|Contatti','programma|Il Programma'].map(p=>{const[h,t]=p.split('|');return{t,k:'Pagina',h}}),
+ {t:'23 dicembre: spettacolo, pranzo di Natale e tombola',k:'Evento',h:'eventi',x:'San Francesco teatro pranzo 10 euro tombola cartella concorso classe più bella giuria'},
+ ...EVENTS.map(e=>({t:e.t,k:'Evento',h:'eventi',x:e.x+' '+e.w})),
+ ...NEWS.map(e=>({t:e.t,k:'Notizia',h:'eventi',x:e.x})),
+ ...FILMS.map(f=>({t:f[0],k:'Sondaggio cineforum',h:'votazioni',x:f[1]})),
+ {t:'Bacheca Idee e segnalazioni',k:'Proposte',h:'proposte',x:'foglietto verde rosso firma risposta due settimane'},
+ {t:'Diritto di proposta: 30 firme',k:'Proposte',h:'proposte',x:'consiglio istituto 30 giorni regolamento'},
+ ...TOC.flatMap(s=>s[1].map(a=>({t:a[0],k:'Giornale · '+s[0],h:'giornale',x:a[1]}))),
+ ...PROG.flatMap(s=>s[2].map(([st,t])=>({t:t.replace(/\*\*/g,''),k:'Programma · '+ST[st][0],h:'programma',x:s[1]})))
+].map(o=>({...o,s:norm(o.t+' '+(o.x||'')+' '+o.k)}));
+const q=$('q'),res=$('res');
+const search=()=>{const v=norm(q.value.trim());if(!v){res.innerHTML='';return}
+ const words=v.split(/\s+/),hits=IDX.filter(o=>words.every(w=>o.s.includes(w))).slice(0,8);
+ res.innerHTML=hits.length?hits.map(o=>`<li><a href="#${o.h}"><b>${esc(o.t)}</b><small>${esc(o.k)}</small></a></li>`).join(''):'<li class="meta" style="padding:10px 12px">Nessun risultato.</li>'};
+q.addEventListener('input',search);
+
+/* ---------- pannelli e menu ---------- */
+const nav=$('nav'),burger=$('burger'),sP=$('sPanel'),lP=$('lPanel'),sB=$('sBtn'),lB=$('lBtn');
+const closeAll=()=>{sP.hidden=lP.hidden=true;sB.setAttribute('aria-expanded','false');lB.setAttribute('aria-expanded','false');nav.classList.remove('open');burger.setAttribute('aria-expanded','false')};
+const toggle=(p,b)=>{const open=p.hidden;closeAll();if(open){p.hidden=false;b.setAttribute('aria-expanded','true');if(p===sP)q.focus()}};
+sB.addEventListener('click',()=>toggle(sP,sB));
+lB.addEventListener('click',()=>toggle(lP,lB));
+burger.addEventListener('click',()=>{const o=!nav.classList.contains('open');closeAll();if(o){nav.classList.add('open');burger.setAttribute('aria-expanded','true')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+document.addEventListener('click',e=>{if(!e.target.closest('.top'))closeAll()});
+
+/* ---------- navigazione a pagine ---------- */
+const PAGES=['home','votazioni','proposte','giornale','eventi','programma'];
+const route=()=>{const h=location.hash.slice(1);const p=h==='contatti'?'eventi':PAGES.includes(h)?h:'home';
+ PAGES.forEach(x=>$('v-'+x).hidden=x!==p);
+ nav.querySelectorAll('a').forEach(a=>a.getAttribute('href')==='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ closeAll();
+ if(h==='contatti')requestAnimationFrame(()=>$('contatti').scrollIntoView());else window.scrollTo(0,0)};
+window.addEventListener('hashchange',route);
+route();
+
+/* ---------- app installabile (dove il browser lo permette) ---------- */
+let deferred=null;const ib=$('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.classList.add('show')});
+ib.addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null;ib.classList.remove('show')});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
