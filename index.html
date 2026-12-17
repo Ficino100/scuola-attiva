@@ -101,7 +101,7 @@ a{color:var(--link)}
 .feat p{color:var(--ink)}
 .post{display:grid;grid-template-rows:auto 1fr;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .post .thumb{height:160px;background:#000}
-.post .thumb svg{width:100%;height:100%;display:block;opacity:.85}
+.post .thumb svg{width:100%;height:100%;display:block;opacity:.85}.post .thumb.ill svg{opacity:1}
 .post .body{display:grid;gap:10px;align-content:start;padding:24px}
 .tag{justify-self:start;display:inline-block;font-size:14px;font-weight:600;padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--violet) 15%,transparent);color:light-dark(#4b3bc4,#b9aeff)}
 .more{background:none;border:0;padding:0;color:var(--link);font:700 16px Montserrat,sans-serif;cursor:pointer;justify-self:start;min-height:36px}
@@ -562,12 +562,66 @@ const PROG=[
 const ST={ok:['Fatto','b-ok'],wip:['In corso','b-wip'],todo:['Da avviare','b-todo']};
 const ONSITE={1:'#contatti',2:'#proposte',4:'#votazioni',5:'#proposte',18:'#votazioni',20:'#giornale',22:'#eventi'};
 const DONE=[['ok','Sportello aperto tutti i giorni all\'intervallo'],['ok','Racchette nuove per il ping pong'],['ok','Aula relax a turni, una classe al giorno'],['ok','Concorso natalizio approvato dalla direzione'],['wip','Colletta per biliardino e profumatori, fino al 15 gennaio'],['wip','Bacheca Idee e segnalazioni: stiamo liberando lo spazio']];
+const BG=(id)=>`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2A6B"/><stop offset=".55" stop-color="#1E4FB8"/><stop offset="1" stop-color="#5B3FC4"/></linearGradient><radialGradient id="h${id}" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="400" height="200" fill="url(#g${id})"/><ellipse cx="200" cy="110" rx="190" ry="110" fill="url(#h${id})"/>`;
+const W='<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="';
+const ILL={
+biliardino:W+'Biliardino">'+BG('b')+`
+<g transform="translate(200 100) scale(.78)">
+<rect x="-118" y="-62" width="236" height="124" rx="12" fill="#5B3A1E"/>
+<rect x="-106" y="-52" width="212" height="104" rx="4" fill="#2E9E5B"/>
+<g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2"><line x1="0" y1="-52" x2="0" y2="52"/><circle r="16"/><rect x="-106" y="-22" width="22" height="44"/><rect x="84" y="-22" width="22" height="44"/></g>
+<rect x="-112" y="-14" width="6" height="28" fill="#111"/><rect x="106" y="-14" width="6" height="28" fill="#111"/>
+${[-78,-40,40,78].map((x,i)=>`<rect x="${x-2}" y="-78" width="4" height="156" fill="#D9DEE8"/><rect x="${x-5}" y="-92" width="10" height="16" rx="3" fill="#111"/>`+[-34,0,34].slice(0,i%3===0?2:3).map((y,j,a)=>{const yy=a.length===2?[-20,20][j]:y;return `<rect x="${x-7}" y="${yy-6}" width="14" height="12" rx="3" fill="${i<2?'#E8463A':'#2F6BFF'}" stroke="#fff" stroke-width="1.5"/>`}).join('')).join('')}
+<circle cx="14" cy="10" r="5" fill="#fff"/>
+</g>
+<g transform="translate(318 138)"><circle r="18" fill="#F2C14E" stroke="#B8891F" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="17" fill="#7A5A10">€</text></g>
+<g transform="translate(342 116)"><circle r="13" fill="#F2C14E" stroke="#B8891F" stroke-width="3"/></g>
+</svg>`,
+relax:W+'Aula relax con tavolo da ping pong e turni dei giorni">'+BG('r')+`
+<g transform="translate(200 0)" font-family="Montserrat,Arial" font-weight="700" font-size="15" text-anchor="middle">
+${['L','M','M','G','V'].map((d,i)=>`<rect x="${-120+i*50}" y="30" width="40" height="34" rx="9" fill="${i===2?'#fff':'rgba(255,255,255,.16)'}"/><text x="${-100+i*50}" y="52" fill="${i===2?'#1E4FB8':'#fff'}">${d}</text>`).join('')}
+</g>
+<g transform="translate(200 138) scale(.85)">
+<path d="M-130 0 L130 0 L104 -34 L-104 -34 Z" fill="#1D7A5C" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+<line x1="0" y1="-34" x2="0" y2="0" stroke="#fff" stroke-width="2"/>
+<rect x="-132" y="0" width="264" height="7" rx="2" fill="#0F4C39"/>
+<path d="M-4 -48 L4 -48 L4 -12 L-4 -12" fill="none"/>
+<rect x="-112" y="7" width="6" height="40" fill="#cfd6e4"/><rect x="106" y="7" width="6" height="40" fill="#cfd6e4"/>
+<rect x="-2" y="-46" width="4" height="12" fill="#fff"/>
+<g transform="translate(-150 -30) rotate(-25)"><ellipse rx="17" ry="19" fill="#E8463A"/><rect x="-4" y="16" width="8" height="20" rx="3" fill="#8A5A2B"/></g>
+<g transform="translate(150 -30) rotate(25)"><ellipse rx="17" ry="19" fill="#111"/><rect x="-4" y="16" width="8" height="20" rx="3" fill="#8A5A2B"/></g>
+<circle cx="40" cy="-58" r="6" fill="#fff"/>
+</g></svg>`,
+sportello:W+'Sportello dei rappresentanti">'+BG('s')+`
+<g transform="translate(200 0)">
+<g transform="translate(-58 30)"><path d="M-48 0 h96 a12 12 0 0 1 12 12 v34 a12 12 0 0 1 -12 12 h-62 l-18 16 v-16 h-16 a12 12 0 0 1 -12 -12 v-34 a12 12 0 0 1 12 -12z" fill="#fff"/><g fill="#1E4FB8"><circle cx="-22" cy="29" r="6"/><circle cx="0" cy="29" r="6"/><circle cx="22" cy="29" r="6"/></g></g>
+<g transform="translate(66 40)"><path d="M-40 0 h80 a12 12 0 0 1 12 12 v28 a12 12 0 0 1 -12 12 h-6 v16 l-18 -16 h-56 a12 12 0 0 1 -12 -12 v-28 a12 12 0 0 1 12 -12z" fill="#7B68EE"/><path d="M-14 26 l10 10 l20 -20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="-150" y="146" width="300" height="14" rx="4" fill="#fff"/>
+<rect x="-136" y="160" width="272" height="44" fill="rgba(255,255,255,.22)"/>
+<g fill="#fff"><circle cx="-80" cy="118" r="16"/><path d="M-108 146 a28 22 0 0 1 56 0z"/><circle cx="80" cy="118" r="16"/><path d="M52 146 a28 22 0 0 1 56 0z"/></g>
+</g></svg>`,
+racchette:W+'Racchette e pallina da ping pong">'+BG('p')+`
+<g transform="translate(200 106) scale(.62)">
+<g transform="translate(-58 0) rotate(-24)"><ellipse rx="44" ry="48" fill="#E8463A" stroke="#fff" stroke-width="4"/><rect x="-10" y="44" width="20" height="56" rx="7" fill="#A9743F" stroke="#fff" stroke-width="3"/></g>
+<g transform="translate(58 0) rotate(24)"><ellipse rx="44" ry="48" fill="#141414" stroke="#fff" stroke-width="4"/><rect x="-10" y="44" width="20" height="56" rx="7" fill="#A9743F" stroke="#fff" stroke-width="3"/></g>
+<circle cx="0" cy="-50" r="12" fill="#fff"/>
+<path d="M-70 -60 q30 -40 56 -14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/>
+</g></svg>`,
+calendario:W+'Calendario delle prove">'+BG('c')+`
+<g transform="translate(200 104) scale(.72)">
+<rect x="-96" y="-72" width="192" height="150" rx="14" fill="#fff"/>
+<rect x="-96" y="-72" width="192" height="36" rx="14" fill="#7B68EE"/><rect x="-96" y="-50" width="192" height="14" fill="#7B68EE"/>
+<rect x="-60" y="-84" width="10" height="24" rx="5" fill="#D9DEE8"/><rect x="50" y="-84" width="10" height="24" rx="5" fill="#D9DEE8"/>
+${Array.from({length:15},(_,k)=>{const c=k%5,r=Math.floor(k/5),x=-78+c*34,y=-26+r*34;const m=(k===6||k===12);return `<rect x="${x}" y="${y}" width="24" height="24" rx="6" fill="${m?'#0066CC':'#EEF1F7'}"/>`+(m?`<path d="M${x+6} ${y+12} l5 5 l8 -9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:'')}).join('')}
+</g>
+<g transform="translate(300 130) rotate(30) scale(.8)"><rect x="-6" y="-44" width="12" height="70" rx="2" fill="#F2C14E"/><path d="M-6 26 L0 40 L6 26Z" fill="#F4D9A8"/><path d="M-2 34 L0 40 L2 34Z" fill="#333"/><rect x="-6" y="-50" width="12" height="8" rx="2" fill="#E8879A"/></g>
+</svg>`};
 const NEWS=[
- {d:'Dicembre 2026',t:'Colletta per il biliardino e i profumatori',x:'6 € a testa, solo per chi non li ha versati l\'anno scorso, entro venerdì 15 gennaio. È volontaria e aperta anche alle medie. Dai la quota al tuo rappresentante di classe: la porta in segreteria, che firma una ricevuta. In bacheca ogni spesa, con gli scontrini. Il biliardino è già approvato dal Consiglio d\'istituto.',art:'burst'},
- {d:'Dicembre 2026',t:'Aula relax: i turni',x:'All\'intervallo l\'aula è di una classe al giorno: lunedì le medie, martedì la 1ª liceo, mercoledì 2ª e 3ª insieme, giovedì la 5ª, venerdì la 4ª. Se la classe del giorno non la usa, il diritto passa a quella del giorno dopo. Racchette e palline tornano al loro posto prima della campanella.',art:'converge'},
- {d:'Novembre 2026',t:'Sportello dei rappresentanti aperto',x:'Tutti i giorni all\'intervallo, nell\'aula della quinta liceo. Chi ha un problema, una proposta o una domanda può venire lì e ci trova. Niente prof: ci siamo solo noi.',art:'waves'},
- {d:'Novembre 2026',t:'Racchette nuove per il ping pong',x:'Comprate con i 110 € rimasti nella cassa dall\'anno scorso. Il tavolo c\'era già: ora il ping pong è davvero per tutti.',art:'flow'},
- {d:'Novembre 2026',t:'Calendario delle prove in ogni classe',x:'Prima di fissare una verifica o un\'interrogazione programmata, i prof la segnano sul calendario appeso in classe: massimo due prove al giorno, visibili a tutti i docenti.',art:'net'}];
+ {d:'Dicembre 2026',t:'Colletta per il biliardino e i profumatori',x:'6 € a testa, solo per chi non li ha versati l\'anno scorso, entro venerdì 15 gennaio. È volontaria e aperta anche alle medie. Dai la quota al tuo rappresentante di classe: la porta in segreteria, che firma una ricevuta. In bacheca ogni spesa, con gli scontrini. Il biliardino è già approvato dal Consiglio d\'istituto.',ill:'biliardino',art:'burst'},
+ {d:'Dicembre 2026',t:'Aula relax: i turni',x:'All\'intervallo l\'aula è di una classe al giorno: lunedì le medie, martedì la 1ª liceo, mercoledì 2ª e 3ª insieme, giovedì la 5ª, venerdì la 4ª. Se la classe del giorno non la usa, il diritto passa a quella del giorno dopo. Racchette e palline tornano al loro posto prima della campanella.',ill:'relax',art:'converge'},
+ {d:'Novembre 2026',t:'Sportello dei rappresentanti aperto',x:'Tutti i giorni all\'intervallo, nell\'aula della quinta liceo. Chi ha un problema, una proposta o una domanda può venire lì e ci trova. Niente prof: ci siamo solo noi.',ill:'sportello',art:'waves'},
+ {d:'Novembre 2026',t:'Racchette nuove per il ping pong',x:'Comprate con i 110 € rimasti nella cassa dall\'anno scorso. Il tavolo c\'era già: ora il ping pong è davvero per tutti.',ill:'racchette',art:'flow'},
+ {d:'Novembre 2026',t:'Calendario delle prove in ogni classe',x:'Prima di fissare una verifica o un\'interrogazione programmata, i prof la segnano sul calendario appeso in classe: massimo due prove al giorno, visibili a tutti i docenti.',ill:'calendario',art:'net'}];
 const EVENTS=[
  {d:'2026-12-18',t:'Ultimo giorno per il pranzo del 23',w:'Venerdì mattina',x:'Adesione e quota di 10 € a persona.'},
  {d:'2026-12-21',t:'Ultimo giorno per decorare la classe',w:'Concorso «La classe più bella»',x:'Rimettere in ordine entro l\'ultimo giorno prima delle vacanze.'},
@@ -591,7 +645,7 @@ const CONTACTS=[
 const $=id=>document.getElementById(id);
 $('feats').innerHTML=FEATS.map(f=>`<div class="feat">${IC[f[0]]}<h3>${f[1]}</h3><p>${f[2]}</p><a class="btn" href="${f[3]}">Scopri di più</a></div>`).join('');
 $('homeDone').innerHTML=DONE.map(d=>`<li><span class="badge ${ST[d[0]][1]}">${ST[d[0]][0]}</span>${esc(d[1])}</li>`).join('');
-const card=a=>`<article class="post"><div class="thumb">${art(a.art)}</div><div class="body"><p class="meta">${esc(a.d)}</p><p class="h5">${esc(a.t)}</p><p style="font-size:16px">${esc(a.x)}</p></div></article>`;
+const card=a=>`<article class="post"><div class="thumb${a.ill?' ill':''}">${a.ill?ILL[a.ill]:art(a.art)}</div><div class="body"><p class="meta">${esc(a.d)}</p><p class="h5">${esc(a.t)}</p><p style="font-size:16px">${esc(a.x)}</p></div></article>`;
 $('homeNews').innerHTML=NEWS.slice(0,3).map(card).join('');
 $('films').innerHTML=FILMS.map(f=>`<li><b>${esc(f[0])}</b><br>${esc(f[1])}</li>`).join('');
 $('prio').innerHTML=PRIO.map(p=>`<li><b>${esc(p)}</b></li>`).join('');
