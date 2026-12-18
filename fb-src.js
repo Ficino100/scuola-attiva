@@ -7,7 +7,7 @@ import {getFirestore,collection,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,onS
 const app=initializeApp({apiKey:"AIzaSyDJuEvPhPR0AIyEWlVcUnq0c1UB1RbBPXw",authDomain:"scuola-attiva-e-democratica.firebaseapp.com",projectId:"scuola-attiva-e-democratica",storageBucket:"scuola-attiva-e-democratica.firebasestorage.app",messagingSenderId:"904652752037",appId:"1:904652752037:web:ce35a74c5e8f64b49ff94c"});
 const auth=getAuth(app),db=getFirestore(app);
 // Chiave pubblica per le notifiche (Firebase → Impostazioni progetto → Cloud Messaging → Certificati web push). Vuota = notifiche spente.
-const VAPID='';
+const VAPID='BCxPHk_ombJ5AnSkxgdTewZ9zb8jLKUcGDjXfCl-AKvkSQemIn8Omb1XOQt9DrJ0PUkjGV0HnZEGdm_aav63TG8';
 const ADMINS=['rappresentanti.ficino@gmail.com'];
 const CLS=[['1M','1ª media'],['2M','2ª media'],['3M','3ª media'],['1L','1ª liceo'],['2L','2ª liceo'],['3L','3ª liceo'],['4L','4ª liceo'],['5L','5ª liceo']];
 const LBL=Object.fromEntries(CLS);
