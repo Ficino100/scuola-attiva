@@ -1,0 +1,74 @@
+rules_version = '2';
+// Regole di sicurezza del sito Scuola Attiva e Democratica.
+// Chi gestisce: le email in admins(). Ogni studente: un voto per votazione, una firma per proposta.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function admin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email in ['rappresentanti.ficino@gmail.com'];
+    }
+    function classes() { return ['1M','2M','3M','1L','2L','3L','4L','5L']; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+
+    // Profilo: solo la classe, la vede solo il proprietario. Si sceglie una volta;
+    // per correggerla bisogna chiedere ai rappresentanti.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['cls','at'])
+        && request.resource.data.cls in classes();
+      allow update, delete: if admin();
+    }
+
+    // Votazioni: le crea chi gestisce, le leggono tutti.
+    match /polls/{poll} {
+      allow read: if true;
+      allow write: if admin();
+
+      // Voto: il documento ha l'id dell'utente, quindi uno solo a testa e non si cambia.
+      match /votes/{uid} {
+        allow read: if true;
+        allow create: if signedIn() && request.auth.uid == uid
+          && get(/databases/$(database)/documents/polls/$(poll)).data.open == true
+          && request.time < get(/databases/$(database)/documents/polls/$(poll)).data.closes
+          && me().cls in get(/databases/$(database)/documents/polls/$(poll)).data.classes
+          && request.resource.data.keys().hasOnly(['o','cls','at'])
+          && request.resource.data.o is int
+          && request.resource.data.o >= 0
+          && request.resource.data.o < get(/databases/$(database)/documents/polls/$(poll)).data.options.size()
+          && request.resource.data.cls == me().cls
+          && request.resource.data.at == request.time;
+        allow update: if false;
+        allow delete: if admin();
+      }
+    }
+
+    // Proposte: chiunque abbia fatto l'accesso ne scrive una; lo stato lo cambia chi gestisce.
+    match /proposals/{p} {
+      allow read: if true;
+      allow create: if signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['t','x','cls','by','at','st'])
+        && request.resource.data.t is string && request.resource.data.t.size() >= 5 && request.resource.data.t.size() <= 120
+        && request.resource.data.x is string && request.resource.data.x.size() >= 10 && request.resource.data.x.size() <= 2000
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.cls == me().cls
+        && request.resource.data.st == 'firme'
+        && request.resource.data.at == request.time;
+      allow update, delete: if admin();
+
+      match /signs/{uid} {
+        allow read: if true;
+        allow create: if signedIn() && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/users/$(uid))
+          && request.resource.data.keys().hasOnly(['cls','at'])
+          && request.resource.data.cls == me().cls
+          && request.resource.data.at == request.time;
+        allow update: if false;
+        allow delete: if admin();
+      }
+    }
+  }
+}
