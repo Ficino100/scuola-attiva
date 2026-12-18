@@ -134,9 +134,11 @@ function live(){
 }
 
 /* ---------- votazioni ---------- */
-function bars(p,vs){const n=p.options.map((_,i)=>vs.filter(v=>sel(p,v).includes(i)).length),tot=vs.length,mx=Math.max(...n);
+// Le barre si riempiono solo la prima volta che compaiono, non a ogni voto in arrivo.
+const grown=new Set();
+function bars(p,vs){const g=grown.has(p.id)?'':' class="grow"';grown.add(p.id);const n=p.options.map((_,i)=>vs.filter(v=>sel(p,v).includes(i)).length),tot=vs.length,mx=Math.max(...n);
   const order=p.options.map((o,i)=>i);if(!isOpen(p))order.sort((a,b)=>n[b]-n[a]);
-  return `<ul class="bars">${order.map(i=>{const pc=tot?Math.round(n[i]*100/tot):0;return `<li class="${n[i]===mx&&tot?'top':''}"><span class="bl"><b>${esc(p.options[i])}</b><span>${n[i]} · ${pc}%</span></span><span class="bt"><i style="width:${pc}%"></i></span></li>`}).join('')}</ul><p class="meta">${tot} ${tot===1?'persona ha':'persone hanno'} votato${p.max>1?`, ognuna fino a ${p.max} scelte`:''}.</p>`}
+  return `<ul class="bars">${order.map(i=>{const pc=tot?Math.round(n[i]*100/tot):0;return `<li class="${n[i]===mx&&tot?'top':''}"><span class="bl"><b>${esc(p.options[i])}</b><span>${n[i]} · ${pc}%</span></span><span class="bt"><i${g} style="width:${pc}%"></i></span></li>`}).join('')}</ul><p class="meta">${tot} ${tot===1?'persona ha':'persone hanno'} votato${p.max>1?`, ognuna fino a ${p.max} scelte`:''}.</p>`}
 // Partecipazione per classe: solo quanti hanno votato, mai cosa.
 function part(p,vs){if(!vs.length)return'';const n={};vs.forEach(v=>n[v.cls]=(n[v.cls]||0)+1);
   const rows=p.classes.map(c=>{const k=n[c]||0,sz=SIZE[c];return{c,k,pc:sz?Math.min(100,Math.round(k*100/sz)):null}}).sort((a,b)=>(b.pc??b.k)-(a.pc??a.k));
