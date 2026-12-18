@@ -15,6 +15,16 @@ service cloud.firestore {
         &amp;&amp; request.auth.token.email in [&#x27;rappresentanti.ficino@gmail.com&#x27;];
     }
     function classes() { return [&#x27;1M&#x27;,&#x27;2M&#x27;,&#x27;3M&#x27;,&#x27;1L&#x27;,&#x27;2L&#x27;,&#x27;3L&#x27;,&#x27;4L&#x27;,&#x27;5L&#x27;]; }
+    function voteOk(p, d) {
+      return p.open == true &amp;&amp; request.time &lt; p.closes
+        &amp;&amp; me().cls in p.classes &amp;&amp; d.cls == me().cls &amp;&amp; d.at == request.time
+        &amp;&amp; ((p.get(&#x27;max&#x27;, 1) == 1 &amp;&amp; d.keys().hasOnly([&#x27;o&#x27;,&#x27;cls&#x27;,&#x27;at&#x27;])
+              &amp;&amp; d.o is int &amp;&amp; d.o &gt;= 0 &amp;&amp; d.o &lt; p.options.size())
+          || (p.get(&#x27;max&#x27;, 1) &gt; 1 &amp;&amp; d.keys().hasOnly([&#x27;os&#x27;,&#x27;cls&#x27;,&#x27;at&#x27;])
+              &amp;&amp; d.os is list &amp;&amp; d.os.size() &gt;= 1 &amp;&amp; d.os.size() &lt;= p.max
+              &amp;&amp; d.os.toSet().size() == d.os.size()
+              &amp;&amp; d.os.hasOnly([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19][0:p.options.size()])));
+    }
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
 
     // Profilo: solo la classe, la vede solo il proprietario. Si sceglie una volta;
@@ -33,18 +43,10 @@ service cloud.firestore {
       allow write: if admin();
 
       // Voto: il documento ha l&#x27;id dell&#x27;utente, quindi uno solo a testa e non si cambia.
+      // Votazioni a scelta singola: campo o. A scelta multipla (max &gt; 1): lista os, senza ripetizioni.
       match /votes/{uid} {
         allow read: if true;
-        allow create: if signedIn() &amp;&amp; request.auth.uid == uid
-          &amp;&amp; get(/databases/$(database)/documents/polls/$(poll)).data.open == true
-          &amp;&amp; request.time &lt; get(/databases/$(database)/documents/polls/$(poll)).data.closes
-          &amp;&amp; me().cls in get(/databases/$(database)/documents/polls/$(poll)).data.classes
-          &amp;&amp; request.resource.data.keys().hasOnly([&#x27;o&#x27;,&#x27;cls&#x27;,&#x27;at&#x27;])
-          &amp;&amp; request.resource.data.o is int
-          &amp;&amp; request.resource.data.o &gt;= 0
-          &amp;&amp; request.resource.data.o &lt; get(/databases/$(database)/documents/polls/$(poll)).data.options.size()
-          &amp;&amp; request.resource.data.cls == me().cls
-          &amp;&amp; request.resource.data.at == request.time;
+        allow create: if signedIn() &amp;&amp; request.auth.uid == uid &amp;&amp; voteOk(get(/databases/$(database)/documents/polls/$(poll)).data, request.resource.data);
         allow update: if false;
         allow delete: if admin();
       }

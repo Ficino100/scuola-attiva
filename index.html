@@ -252,8 +252,6 @@ footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px
 .relax div{padding:14px 10px;border-radius:14px;background:var(--alt);text-align:center;font-size:15px}
 .relax b{display:block;font:700 15px Montserrat,sans-serif;color:var(--blue)}
 @media(max-width:600px){.relax{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.install{display:none}
-.install.show{display:inline-flex}
 .gbtn.on{opacity:1;cursor:pointer}.gbtn.on:hover{border-color:var(--blue)}
 .lnk{background:none;border:0;color:var(--link);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
 .st-closed{background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute)}
@@ -273,8 +271,22 @@ footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px
 .chip{font:600 15px "Open Sans",sans-serif;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.chip.sel{border-color:var(--blue);background:var(--blue);color:#fff}
 dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}dialog#clsDlg::backdrop{background:rgba(10,15,40,.55)}
 #clsDlg .meta{margin:8px 0 16px}.dlgb{display:flex;align-items:center;gap:18px;margin-top:18px;flex-wrap:wrap}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:14px;z-index:99;max-width:calc(100vw - 32px);font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:14px;z-index:99;max-width:calc(100vw - 32px);font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 [hidden]{display:none!important}
+.livebar{position:sticky;top:var(--hh,76px);z-index:29;display:flex;align-items:center;gap:12px;padding:10px max(3vw,16px);background:linear-gradient(90deg,#0066CC,#7B68EE);color:#fff;text-decoration:none;font-size:15px;line-height:1.35}
+.livebar .go{margin-left:auto;font-weight:700;white-space:nowrap}.pulse{width:10px;height:10px;border-radius:50%;background:#fff;flex:none;animation:pl 1.6s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 10px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.nav a.live::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin-left:6px;vertical-align:middle}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.share{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 14px "Open Sans",sans-serif;cursor:pointer}.share:hover{border-color:var(--blue);color:var(--link)}
+.ballot{scroll-margin-top:calc(var(--hh,76px) + 64px)}.ballot.hot{border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.ballot.flash{animation:fl 2.6s}@keyframes fl{0%,40%{box-shadow:0 0 0 4px var(--violet)}100%{box-shadow:0 0 0 0 transparent}}
+.vopt:has(input:disabled){opacity:.5}
+.ptools{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:40px}.ptools select,.form select{font:15px "Open Sans",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chip small{opacity:.7;font-weight:400}
+.sheet{position:fixed;left:12px;right:12px;bottom:12px;z-index:98;display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px rgba(0,20,80,.3);max-width:560px;margin:auto}
+.sheet .meta{margin-top:4px}.sheetb{grid-column:1/-1;display:flex;align-items:center;gap:18px}
+
 </style>
 </head>
 <body>
@@ -322,6 +334,7 @@ dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100v
   </div>
   <div class="panel" id="lPanel" hidden><div id="acct"><p class="meta">Caricamento…</p></div></div>
 </header>
+<a id="liveBar" class="livebar" hidden></a>
 
 <main>
 <!-- HOME -->
@@ -332,7 +345,7 @@ dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100v
       <h1>Benvenuti nello spazio digitale degli studenti del Ficino</h1>
       <p class="h4">È il cuore pulsante della <i>Scuola Attiva e Democratica</i>, la comunità studentesca del Liceo Marsilio Ficino. Qui puoi esprimere la tua voce, proporre idee, partecipare a votazioni cruciali, leggere il nostro giornale scolastico e rimanere aggiornato su tutti gli eventi.</p>
       <div class="quote"><q>Carpe Diem. Cogliete l'attimo, ragazzi. Rendete straordinarie le vostre vite.</q><cite>– John Keating (Robin Williams - L'attimo fuggente)</cite></div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn big" href="#proposte">Inizia la Tua Esperienza!</a><button class="btn big v install" id="installBtn">Installa l'app</button></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn big" id="heroCta" href="#proposte">Scrivi una proposta</a><button class="btn big v" id="installBtn" hidden>Installa l'app</button></div>
     </div>
   </div>
   <div class="band">
@@ -379,7 +392,7 @@ dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100v
   </div>
   <div class="band alt">
     <div class="wrap">
-      <div class="center"><h2>Sondaggi su Carta</h2><p class="lead">Per ora si vota su carta, in forma anonima: consegna la scheda al tuo rappresentante di classe. I risultati vanno in bacheca e qui.</p></div>
+      <div class="center"><h2>Sondaggi su Carta</h2><p class="lead">Questi due sondaggi girano su carta, in forma anonima: consegna la scheda al tuo rappresentante di classe. I prossimi si votano online, qui sopra.</p></div>
       <div class="grid" style="margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))">
         <div class="ballot"><span class="state st-open">Aperto · liceo</span><p class="h5">Cineforum: scegli tu</p><p class="meta">Documentari e spettacoli da vedere insieme durante le assemblee. Scegli fino a tre titoli, e se preferisci film intero con dibattito, spezzoni e dibattito o solo visione.</p><ul class="opts" id="films"></ul><p class="meta">Alcuni titoli sono in lingua originale con sottotitoli. Ogni proiezione va confermata con il docente.</p></div>
         <div class="ballot"><span class="state st-open">Aperto</span><p class="h5">Su cosa lavoriamo prima?</p><p class="meta">Scegli le tre proposte del programma che ti stanno più a cuore e numerale 1, 2 e 3. C'è spazio anche per una proposta che non c'è.</p><ul class="opts" id="prio"></ul></div>
@@ -400,10 +413,13 @@ dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100v
       <div class="center"><h2>Pannello dei Rappresentanti</h2><p class="lead">Lo vedete solo voi, con l'account dei rappresentanti. Chiudere, riaprire ed eliminare si fa dai pulsanti sotto ogni votazione e proposta.</p></div>
       <form class="paper form" id="newPoll" style="margin-top:32px;max-width:720px;margin-inline:auto">
         <p class="h5">Apri una nuova votazione</p>
+        <div class="qk"><span class="meta">Parti da un modello:</span><button type="button" class="chip" data-tpl="sino">Sì o no</button><button type="button" class="chip" data-tpl="film">Cineforum</button><button type="button" class="chip" data-tpl="prio">Priorità del programma</button></div>
+        <input type="hidden" name="from">
         <label>Domanda<input name="t" required maxlength="140" placeholder="Per esempio: Che film vediamo all'assemblea di gennaio?"></label>
         <label>Spiegazione (facoltativa)<textarea name="d" rows="2" maxlength="600"></textarea></label>
         <label>Opzioni, una per riga<textarea name="opts" rows="4" required placeholder="Food for Profit&#10;The Great Hack&#10;Inside Job"></textarea></label>
         <fieldset><legend>Chi vota</legend><div class="qk"><button type="button" class="chip" data-q="liceo">Tutto il liceo</button><button type="button" class="chip" data-q="medie">Medie</button><button type="button" class="chip" data-q="tutti">Tutti</button></div><div id="npCls" class="chks"></div></fieldset>
+        <label>Quante opzioni può scegliere ognuno<select name="max"><option value="1">Una sola</option><option value="2">Fino a 2</option><option value="3">Fino a 3</option></select></label>
         <label>Si chiude il<input type="datetime-local" name="closes" required></label>
         <button class="btn" type="submit">Apri la votazione</button>
       </form>
@@ -428,6 +444,7 @@ dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100v
         <p class="meta">Si vede la tua classe, non il tuo nome. Niente offese e niente nomi di compagni o prof: le proposte così le togliamo.</p>
         <button class="btn" type="submit">Pubblica la proposta</button>
       </form>
+      <div id="propTools" class="ptools" hidden><div id="pFilters" class="qk"></div><label class="meta">Ordina <select id="pSort"><option value="firme">Più firmate</option><option value="nuove">Più recenti</option></select></label></div>
       <div class="grid" id="props" style="margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))"><p class="meta center">Caricamento delle proposte…</p></div>
     </div>
   </div>
@@ -552,6 +569,11 @@ dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100v
 </section>
 <dialog id="clsDlg"><p class="h5">In che classe sei?</p><p class="meta">Serve per votare solo dove devi. <b>Si sceglie una volta sola</b>: se sbagli, scrivi ai rappresentanti.</p><div id="clsGrid" class="chks"></div><div class="dlgb"><button class="btn" id="clsGo" disabled>Conferma</button><button class="lnk" id="clsLater">Più tardi</button></div></dialog>
 <div id="toast" role="status" hidden></div>
+<div id="instSheet" class="sheet" role="dialog" aria-labelledby="instT" hidden>
+  <svg width="52" height="52" aria-hidden="true"><use href="#logo"/></svg>
+  <div><p class="h5" id="instT">Installa l'app sul telefono</p><p class="meta" id="instTxt">La apri con un tocco dalla schermata Home, anche senza rete, e non perdi le votazioni.</p></div>
+  <div class="sheetb"><button class="btn" id="instGo">Installa</button><button class="lnk" id="instNo">Non ora</button></div>
+</div>
 </main>
 
 <footer>
@@ -755,10 +777,25 @@ const route=()=>{const h=location.hash.slice(1);const p=h==='contatti'?'eventi':
 window.addEventListener('hashchange',route);
 route();
 
-/* ---------- app installabile (dove il browser lo permette) ---------- */
-let deferred=null;const ib=$('installBtn');
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.classList.add('show')});
-ib.addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null;ib.classList.remove('show')});
+/* ---------- app installabile ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const mobile=ios||/android/i.test(navigator.userAgent);
+let deferred=null;const ib=$('installBtn'),sh=$('instSheet');
+const howTo=()=>ios?'Tocca il pulsante Condividi (il quadrato con la freccia in su) in basso e poi «Aggiungi alla schermata Home».':'Tocca i tre puntini del browser in alto a destra e poi «Installa app» o «Aggiungi a schermata Home».';
+async function install(){
+  if(deferred){deferred.prompt();try{const c=await deferred.userChoice;if(c.outcome==='accepted'){sh.hidden=true;ib.hidden=true}}catch(_){}deferred=null;return}
+  $('instTxt').textContent=howTo();$('instGo').hidden=true;sh.hidden=false}
+function offerInstall(force){if(standalone||!mobile||sessionStorage.getItem('instShown'))return;const no=+localStorage.getItem('instNo')||0;if(!force&&Date.now()-no<12096e5)return;sessionStorage.setItem('instShown',1);
+  $('instTxt').textContent='La apri con un tocco dalla schermata Home, anche senza rete, e non perdi le votazioni.';$('instGo').hidden=false;sh.hidden=false}
+if(!standalone&&mobile)ib.hidden=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)ib.hidden=false});
+window.addEventListener('appinstalled',()=>{sh.hidden=true;ib.hidden=true});
+ib.addEventListener('click',install);$('instGo').addEventListener('click',install);
+$('instNo').addEventListener('click',()=>{sh.hidden=true;localStorage.setItem('instNo',Date.now())});
+setTimeout(()=>offerInstall(false),25000);
+window.SAD={FILMS,PRIO,offerInstall};
+const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('.top').offsetHeight+'px');setHH();addEventListener('resize',setHH);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>

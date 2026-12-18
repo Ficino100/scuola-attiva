@@ -10,6 +10,16 @@ service cloud.firestore {
         && request.auth.token.email in ['rappresentanti.ficino@gmail.com'];
     }
     function classes() { return ['1M','2M','3M','1L','2L','3L','4L','5L']; }
+    function voteOk(p, d) {
+      return p.open == true && request.time < p.closes
+        && me().cls in p.classes && d.cls == me().cls && d.at == request.time
+        && ((p.get('max', 1) == 1 && d.keys().hasOnly(['o','cls','at'])
+              && d.o is int && d.o >= 0 && d.o < p.options.size())
+          || (p.get('max', 1) > 1 && d.keys().hasOnly(['os','cls','at'])
+              && d.os is list && d.os.size() >= 1 && d.os.size() <= p.max
+              && d.os.toSet().size() == d.os.size()
+              && d.os.hasOnly([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19][0:p.options.size()])));
+    }
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
 
     // Profilo: solo la classe, la vede solo il proprietario. Si sceglie una volta;
@@ -28,18 +38,10 @@ service cloud.firestore {
       allow write: if admin();
 
       // Voto: il documento ha l'id dell'utente, quindi uno solo a testa e non si cambia.
+      // Votazioni a scelta singola: campo o. A scelta multipla (max > 1): lista os, senza ripetizioni.
       match /votes/{uid} {
         allow read: if true;
-        allow create: if signedIn() && request.auth.uid == uid
-          && get(/databases/$(database)/documents/polls/$(poll)).data.open == true
-          && request.time < get(/databases/$(database)/documents/polls/$(poll)).data.closes
-          && me().cls in get(/databases/$(database)/documents/polls/$(poll)).data.classes
-          && request.resource.data.keys().hasOnly(['o','cls','at'])
-          && request.resource.data.o is int
-          && request.resource.data.o >= 0
-          && request.resource.data.o < get(/databases/$(database)/documents/polls/$(poll)).data.options.size()
-          && request.resource.data.cls == me().cls
-          && request.resource.data.at == request.time;
+        allow create: if signedIn() && request.auth.uid == uid && voteOk(get(/databases/$(database)/documents/polls/$(poll)).data, request.resource.data);
         allow update: if false;
         allow delete: if admin();
       }
