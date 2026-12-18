@@ -163,7 +163,7 @@ async function story(p){const vs=votes[p.id]||[],tot=vs.length,n=p.options.map((
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='risultati.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Immagine scaricata: la trovi nei download.')}
 function renderPolls(){
   const box=$('polls');if(!box)return;
-  if(!polls.length){box.innerHTML=`<div class="ballot" style="text-align:center;justify-items:center"><p class="h5">Nessuna votazione online in corso</p><p class="meta">Quando ne apriamo una, la trovi qui e in cima a ogni pagina. ${user?'':'Intanto puoi già fare l\'accesso, così sei pronto.'}</p>${user?'':`<button class="btn" data-login>Accedi con Google</button>`}</div>`;return}
+  if(!polls.length){box.innerHTML=`<div class="ballot" style="text-align:center;justify-items:center"><p class="h5">Nessuna votazione online in corso</p><p class="meta">Quando ne apriamo una, la trovi qui e in cima a ogni pagina. ${user?'':'Intanto puoi già fare l\'accesso: poi votare richiede un tocco.'}</p>${user?'':`<button class="btn" data-login>Accedi con Google</button>`}</div>`;return}
   const list=[...polls].sort((a,b)=>isOpen(b)-isOpen(a));
   // Le scelte non ancora inviate restano selezionate anche quando arrivano voti di altri.
   const keep={};box.querySelectorAll('form.vote').forEach(f=>keep[f.dataset.p]=[...f.querySelectorAll('[name=o]:checked')].map(x=>x.value));
