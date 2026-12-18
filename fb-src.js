@@ -9,6 +9,8 @@ const ADMINS=['rappresentanti.ficino@gmail.com'];
 const CLS=[['1M','1ª media'],['2M','2ª media'],['3M','3ª media'],['1L','1ª liceo'],['2L','2ª liceo'],['3L','3ª liceo'],['4L','4ª liceo'],['5L','5ª liceo']];
 const LBL=Object.fromEntries(CLS);
 const ALL=CLS.map(c=>c[0]),LICEO=['1L','2L','3L','4L','5L'],MEDIE=['1M','2M','3M'];
+// Quanti studenti ci sono in ogni classe: se lo inserite, la partecipazione si vede in percentuale.
+const SIZE={};
 const FIRME=30; // metà più uno dei 58 studenti del liceo
 const MAXOPT=20;
 const ST={firme:['Raccolta firme','st-open'],esame:['Al Consiglio d\'istituto','st-soon'],voto:['In votazione','st-open'],ok:['Approvata','st-done'],no:['Respinta','st-closed']};
@@ -113,6 +115,32 @@ function live(){
 function bars(p,vs){const n=p.options.map((_,i)=>vs.filter(v=>sel(p,v).includes(i)).length),tot=vs.length,mx=Math.max(...n);
   const order=p.options.map((o,i)=>i);if(!isOpen(p))order.sort((a,b)=>n[b]-n[a]);
   return `<ul class="bars">${order.map(i=>{const pc=tot?Math.round(n[i]*100/tot):0;return `<li class="${n[i]===mx&&tot?'top':''}"><span class="bl"><b>${esc(p.options[i])}</b><span>${n[i]} · ${pc}%</span></span><span class="bt"><i style="width:${pc}%"></i></span></li>`}).join('')}</ul><p class="meta">${tot} ${tot===1?'persona ha':'persone hanno'} votato${p.max>1?`, ognuna fino a ${p.max} scelte`:''}.</p>`}
+// Partecipazione per classe: solo quanti hanno votato, mai cosa.
+function part(p,vs){if(!vs.length)return'';const n={};vs.forEach(v=>n[v.cls]=(n[v.cls]||0)+1);
+  const rows=p.classes.map(c=>{const k=n[c]||0,sz=SIZE[c];return{c,k,pc:sz?Math.min(100,Math.round(k*100/sz)):null}}).sort((a,b)=>(b.pc??b.k)-(a.pc??a.k));
+  const mx=Math.max(1,...rows.map(r=>r.pc??r.k)),top=rows[0]&&rows[0].k?rows[0].c:null;
+  return `<details class="part"><summary>Partecipazione per classe${top?` · più attiva: <b>${LBL[top]}</b>`:''}</summary><ul>${rows.map(r=>`<li><span>${LBL[r.c]}</span><span class="pb"><i style="width:${(r.pc??r.k)*100/mx}%"></i></span><b>${r.pc!=null?r.pc+'%':r.k}</b></li>`).join('')}</ul><p class="meta">${Object.keys(SIZE).length?'Percentuale di chi ha votato in ogni classe.':'Quanti hanno votato in ogni classe.'} Nessuno vede cosa ha votato la singola classe.</p></details>`}
+// Immagine dei risultati, formato storia di Instagram.
+async function story(p){const vs=votes[p.id]||[],tot=vs.length,n=p.options.map((_,i)=>vs.filter(v=>sel(p,v).includes(i)).length);
+  const order=p.options.map((_,i)=>i).sort((a,b)=>n[b]-n[a]).slice(0,8);
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  await document.fonts.ready;
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0b1a4a');g.addColorStop(.55,'#0066CC');g.addColorStop(1,'#7B68EE');x.fillStyle=g;x.fillRect(0,0,W,H);
+  try{const im=new Image();im.src='logo-sito.svg';await im.decode();x.drawImage(im,90,110,120,120)}catch(e){}
+  x.fillStyle='#fff';x.font='700 40px Montserrat,sans-serif';x.fillText('Scuola Attiva',236,160);x.fillText('e Democratica',236,208);
+  const wrap=(t,f,y,lh,max=900,lines=4)=>{x.font=f;const w=t.split(' ');let l='',k=0;for(const word of w){const tt=l?l+' '+word:word;if(x.measureText(tt).width>max&&l){x.fillText(l,90,y);y+=lh;l=word;if(++k>=lines-1){l+='…';break}}else l=tt}x.fillText(l,90,y);return y+lh};
+  x.font='700 34px "Open Sans",sans-serif';x.fillStyle='rgba(255,255,255,.75)';x.fillText(isOpen(p)?'RISULTATI PARZIALI':'RISULTATI',90,380);
+  x.fillStyle='#fff';let y=wrap(p.t,'800 68px Montserrat,sans-serif',470,82);y+=40;
+  order.forEach((i,r)=>{const pc=tot?Math.round(n[i]*100/tot):0;x.fillStyle='#fff';x.font=(r?'600':'800')+' 40px "Open Sans",sans-serif';
+    let lab=p.options[i];while(x.measureText(lab).width>700&&lab.length>4)lab=lab.slice(0,-2);if(lab!==p.options[i])lab+='…';
+    x.fillText(lab,90,y);x.textAlign='right';x.fillText(pc+'%',990,y);x.textAlign='left';
+    x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.roundRect(90,y+22,900,26,13);x.fill();
+    if(pc){x.fillStyle=r?'rgba(255,255,255,.75)':'#fff';x.beginPath();x.roundRect(90,y+22,Math.max(26,900*pc/100),26,13);x.fill()}y+=120});
+  x.fillStyle='rgba(255,255,255,.85)';x.font='600 36px "Open Sans",sans-serif';x.fillText(`${tot} ${tot===1?'persona ha':'persone hanno'} votato`,90,Math.max(y+20,1560));
+  x.fillStyle='#fff';x.font='700 36px Montserrat,sans-serif';x.fillText('scuola-attiva-e-democratica.github.io',90,1800);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'risultati.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:p.t})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='risultati.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Immagine scaricata: la trovi nei download.')}
 function renderPolls(){
   const box=$('polls');if(!box)return;
   if(!polls.length){box.innerHTML=`<div class="ballot" style="text-align:center;justify-items:center"><p class="h5">Nessuna votazione online in corso</p><p class="meta">Quando ne apriamo una, la trovi qui e in cima a ogni pagina. ${user?'':'Intanto puoi già fare l\'accesso, così sei pronto.'}</p>${user?'':`<button class="btn" data-login>Accedi con Google</button>`}</div>`;return}
@@ -131,6 +159,8 @@ function renderPolls(){
     if(mine)body+=`<p class="voted">Hai votato: <b>${sel(p,mine).map(i=>esc(p.options[i])).join(', ')}</b> ✓</p>`;
     if(mine||!open||admin)body+=(open&&admin&&!mine?'<p class="meta"><b>Risultati parziali:</b> finché la votazione è aperta li vedete voi e chi ha già votato.</p>':'')+bars(p,vs);
     else if(open)body+=`<p class="meta">${vs.length} ${vs.length===1?'persona ha':'persone hanno'} già votato. I risultati compaiono dopo il tuo voto.</p>`;
+    body+=part(p,vs);
+    if(!open||admin)body+=vs.length?`<button class="btn sm v story" data-story="${p.id}">Condividi i risultati</button>`:'';
     if(admin)body+=`<div class="adm"><button class="btn sm" data-toggle="${p.id}">${p.open?'Chiudi ora':'Riapri per 7 giorni'}</button><button class="btn sm red" data-del="${p.id}">Elimina</button></div>`;
     return `<div class="ballot${open&&!mine?' hot':''}" id="poll-${p.id}">${head}${body}</div>`}).join('');
   box.querySelectorAll('form.vote').forEach(f=>{const k=keep[f.dataset.p];if(!k)return;f.querySelectorAll('[name=o]').forEach(x=>x.checked=k.includes(x.value));const p=polls.find(x=>x.id===f.dataset.p);if(p.max>1&&k.length>=p.max)f.querySelectorAll('[name=o]:not(:checked)').forEach(x=>x.disabled=true)});
@@ -157,6 +187,8 @@ document.addEventListener('click',async e=>{
     if(k==='p'){const p=polls.find(x=>x.id===id);return share(p.t,`Vota anche tu: «${p.t}». Si chiude ${left(p.closes)}.`,link('p',id,'votazioni'))}
     const p=props.find(x=>x.id===id);return share(p.t,`Firma anche tu la proposta «${p.t}»: con 30 firme del liceo arriva al Consiglio d'istituto.`,link('pr',id,'proposte'))}
   const fc=t.closest('[data-pf]');if(fc){pFilter=fc.dataset.pf;return renderProps()}
+  const sy=t.closest('[data-story]');if(sy){const p=polls.find(x=>x.id===sy.dataset.story);if(p)story(p);return}
+  const ae=t.closest('[data-ansedit]');if(ae){const f=document.querySelector(`form.ans[data-ans="${ae.dataset.ansedit}"]`);if(f){f.hidden=!f.hidden;if(!f.hidden)f.r.focus()}return}
   if(!admin)return;
   const tg=t.closest('[data-toggle]');if(tg){const p=polls.find(x=>x.id===tg.dataset.toggle);
     const upd={open:!p.open};if(!p.open&&p.closes.toDate()<new Date(Date.now()+864e5))upd.closes=Timestamp.fromDate(new Date(Date.now()+7*864e5));
@@ -226,10 +258,13 @@ function renderProps(){
   box.innerHTML=list.map(p=>{const ss=signs[p.id]||[],l=li(p),mine=user&&ss.some(s=>s.id===user.uid),st=ST[p.st]||ST.firme,reached=l>=FIRME&&p.st==='firme',pl=p.st==='voto'&&polls.find(x=>x.from===p.id);
     return `<div class="ballot" id="prop-${p.id}"><div class="bhead"><span class="state ${reached?'st-done':st[1]}">${reached?'Firme raggiunte! Va al Consiglio':st[0]}</span><button class="share" data-share="r:${p.id}" aria-label="Condividi questa proposta">${SHARE}<span>Condividi</span></button></div><p class="h5">${esc(p.t)}</p><p class="ptext">${esc(p.x)}</p><p class="meta">Da uno studente di ${LBL[p.cls]||'?'} · ${day(p.at)}</p>
     <div><span class="bl"><b>Firme del liceo</b><span>${l} su ${FIRME}</span></span><span class="bt"><i style="width:${Math.min(100,l*100/FIRME)}%"></i></span>${l<FIRME&&p.st==='firme'?`<p class="meta" style="margin-top:6px">${FIRME-l===1?'Manca una firma':`Mancano ${FIRME-l} firme`}${ss.length>l?` · più ${ss.length-l} dalle medie`:''}.</p>`:(ss.length>l?`<p class="meta" style="margin-top:6px">Più ${ss.length-l} ${ss.length-l===1?'firma':'firme'} dalle medie.</p>`:'')}</div>
+    ${p.r?`<div class="answer"><p class="lbl">Risposta${p.rat?' · '+day(p.rat):''}</p><p>${esc(p.r)}</p></div>`:''}
     ${pl?`<a class="btn v" href="${link('p',pl.id,'votazioni')}">Vai alla votazione</a>`:''}
     ${mine?'<p class="voted">Hai firmato ✓</p>':(p.st==='firme'?(user&&cls?`<button class="btn" data-sign="${p.id}">Firma</button>`:(user?'<button class="btn" data-pickcls>Scegli la classe per firmare</button>':'<button class="btn" data-login>Accedi per firmare</button>')):'')}
-    ${admin?`<div class="adm"><select data-st="${p.id}" aria-label="Stato della proposta">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${p.st===k?' selected':''}>${v[0]}</option>`).join('')}</select>${p.st!=='voto'?`<button class="btn sm" data-tovote="${p.id}">Mettila ai voti</button>`:''}<button class="btn sm red" data-delp="${p.id}">Elimina</button></div>`:''}</div>`}).join('')||'<p class="meta center">Nessuna proposta in questo stato.</p>';
+    ${admin?`<div class="adm"><select data-st="${p.id}" aria-label="Stato della proposta">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${p.st===k?' selected':''}>${v[0]}</option>`).join('')}</select>${p.st!=='voto'?`<button class="btn sm" data-tovote="${p.id}">Mettila ai voti</button>`:''}<button class="btn sm ghost" data-ansedit="${p.id}">${p.r?'Modifica la risposta':'Scrivi la risposta'}</button><button class="btn sm red" data-delp="${p.id}">Elimina</button></div><form class="ans form" data-ans="${p.id}" hidden><label>Risposta pubblica (del Consiglio o vostra)<textarea name="r" rows="3" maxlength="1500">${esc(p.r||'')}</textarea></label><button class="btn sm" type="submit">Pubblica la risposta</button></form>`:''}</div>`}).join('')||'<p class="meta center">Nessuna proposta in questo stato.</p>';
 }
+document.addEventListener('submit',async e=>{const f=e.target.closest('form.ans');if(!f||!admin)return;e.preventDefault();const r=f.r.value.trim();
+  try{await updateDoc(doc(db,'proposals',f.dataset.ans),r?{r,rat:serverTimestamp()}:{r:'',rat:null});toast(r?'Risposta pubblicata.':'Risposta tolta.')}catch(er){fail(er)}});
 $('propForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,t=f.t.value.trim(),x=f.x.value.trim();
   if(t.length<5||x.length<10)return toast('Scrivi un titolo e qualche riga di spiegazione.');
   if(!await ask('Pubblichi la proposta?','La vedranno tutti, con la tua classe ma senza il tuo nome.','Pubblica'))return;

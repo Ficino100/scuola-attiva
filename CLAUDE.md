@@ -1,0 +1,34 @@
+# Scuola Attiva e Democratica – note per chi lavora al sito
+
+Sito e app (PWA) dei rappresentanti degli studenti dell'Istituto Paritario Marsilio Ficino.
+Online su https://scuola-attiva-e-democratica.github.io (GitHub Pages, ramo `main`, cartella principale).
+Ogni push su `main` va online in circa un minuto. Il proprietario scrive in italiano: rispondere in italiano, semplice.
+
+## Regole del progetto
+- Tutto gratis: niente servizi a pagamento, niente piani che chiedono la carta.
+- Partecipazione prima di tutto: niente codici, niente passaggi in più per votare.
+- Niente dati personali di studenti o docenti oltre a quelli già pubblicati (nomi degli eletti nel programma).
+- L'unico account amministratore è rappresentanti.ficino@gmail.com.
+
+## File
+- `index.html`: tutto il sito (HTML, CSS, contenuti e script delle pagine).
+- `fb-src.js`: sorgente di votazioni, proposte e accesso con Google (Firebase). **Non modificare `fb.js` a mano**: si genera da `fb-src.js`:
+  ```
+  mkdir -p /tmp/fbbuild && cd /tmp/fbbuild && npm init -y >/dev/null && npm i firebase esbuild >/dev/null
+  cp <repo>/fb-src.js app.js && npx esbuild app.js --bundle --format=esm --minify --target=es2020 --outfile=<repo>/fb.js
+  ```
+- `firestore.rules`: regole del database. Se cambiano, rigenerare `regole.html` (il testo va dentro `<pre id="r">`, con l'HTML escapato) e chiedere al proprietario di ripubblicarle su Firebase (Firestore → Regole → Modifica regole → incolla → Pubblica). Firebase non si tocca da qui.
+- `sw.js`: service worker, prima la rete sempre ricontrollata, copia offline solo senza rete.
+- `aggiorna-versione.py`: **lanciarlo prima di ogni commit**. Cambia la versione in `index.html`, `version.json` e `sw.js`: chi ha il sito o l'app aperti si aggiorna da solo appena ci torna.
+- `manifest.webmanifest`, `icon-*.png`, `shot-*.webp`: app installabile e anteprime della finestra di installazione.
+- `og.jpg`: anteprima del link su WhatsApp. `locandina.html` / `locandina.pdf`: locandina con QR code. `qr.svg`: QR del sito.
+- `kensington-*.pdf/.webp`: numeri del giornale «I giardini di Kensington» (due all'anno, uno a quadrimestre).
+
+## Dati su Firebase (progetto scuola-attiva-e-democratica, Firestore europe-west8)
+- `users/{uid}`: classe (`1M`–`3M`, `1L`–`5L`), scelta una volta, la cambia solo l'admin.
+- `polls/{id}` con `votes/{uid}`: un voto per account, solo classi ammesse, `max` scelte (1–3).
+- `proposals/{id}` con `signs/{uid}`: stato `firme|esame|voto|ok|no`, risposta pubblica `r`.
+- Soglia firme: 30 del liceo (metà più uno di 58).
+
+## Prima di pubblicare
+Controllare le pagine da telefono (360 px) e computer, tema chiaro e scuro, senza errori in console né scorrimento orizzontale.
