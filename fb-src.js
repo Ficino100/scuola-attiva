@@ -103,6 +103,10 @@ function live(){
     bar.innerHTML=`<span class="pulse" aria-hidden="true"></span><span>${todo.length>1?`<b>${todo.length} votazioni aperte</b>, la prima chiude ${left(p.closes)}`:`<b>Si vota:</b> ${esc(p.t)} · chiude ${left(p.closes)}`}</span><span class="go">Vota ora →</span>`;
     bar.hidden=false;cta.textContent='Vota ora';cta.href=link('p',p.id,'votazioni');
   }else{bar.hidden=true;cta.textContent='Scrivi una proposta';cta.href='#proposte'}
+  // Etichette sui riquadri della home: cosa c'è da fare adesso.
+  const fv=$('fVot'),fp=$('fProp'),nf=props.filter(p=>p.st==='firme').length;
+  if(fv){fv.hidden=!open.length;fv.innerHTML=`<span class="pulse" aria-hidden="true"></span>${open.length===1?'Si vota ora':open.length+' votazioni aperte'}`}
+  if(fp){fp.hidden=!nf;fp.className='flag calm';fp.textContent=nf===1?'1 proposta da firmare':nf+' proposte da firmare'}
 }
 
 /* ---------- votazioni ---------- */

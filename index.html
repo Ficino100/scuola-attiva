@@ -305,6 +305,9 @@ dialog.ask .h5{margin:0}.askb{display:flex;gap:10px;justify-content:flex-end;mar
 dialog#clsDlg[open]{animation:pop .18s ease-out}
 ul.fold>li:nth-child(n+6){display:none}
 .more{justify-self:start;background:none;border:0;padding:6px 0;color:var(--blue);font:700 16px Montserrat,sans-serif;cursor:pointer}.more:hover{color:var(--violet)}
+a.feat{position:relative;text-decoration:none;color:inherit}a.feat:hover .btn{background:var(--violet)}
+.feat .flag{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:700 13px "Open Sans",sans-serif;background:#ffe9e9;color:#c62828}
+.feat .flag.calm{background:#e8f1fc;color:var(--blue)}.feat .flag .pulse{width:8px;height:8px;background:#c62828}
 </style>
 </head>
 <body>
@@ -368,7 +371,7 @@ ul.fold>li:nth-child(n+6){display:none}
   </div>
   <div class="band">
     <div class="wrap">
-      <div class="center"><h2>Esplora le Nostre Attività</h2></div>
+      <div class="center"><h2>Cosa puoi fare qui</h2></div>
       <div class="grid g3" id="feats" style="margin-top:48px"></div>
     </div>
   </div>
@@ -385,13 +388,13 @@ ul.fold>li:nth-child(n+6){display:none}
   </div>
   <div class="band alt">
     <div class="wrap">
-      <div class="center"><h2>Eventi e Notizie Recenti</h2></div>
+      <div class="center"><h2>Ultime notizie</h2></div>
       <div class="grid" id="homeNews" style="margin-top:48px"></div>
-      <div class="cta-row"><a class="btn v" href="#eventi">Vedi Tutti gli Eventi e Notizie</a></div>
+      <div class="cta-row"><a class="btn v" href="#eventi">Tutti gli eventi e le notizie</a></div>
     </div>
   </div>
   <div class="strip"><div class="art" data-art="flow"></div><div class="shade"></div>
-    <div class="in" style="min-height:320px"><h2>Hai una domanda?</h2><p class="sub">Passa allo sportello dei rappresentanti: tutti i giorni all'intervallo, nell'aula della quinta liceo. Niente prof, ci siamo solo noi.</p><a class="btn" href="#contatti">Parla con Noi</a></div>
+    <div class="in" style="min-height:320px"><h2>Hai una domanda?</h2><p class="sub">Passa allo sportello dei rappresentanti: tutti i giorni all'intervallo, nell'aula della quinta liceo. Niente prof, ci siamo solo noi.</p><a class="btn" href="#contatti">Parla con noi</a></div>
   </div>
 </section>
 
@@ -403,14 +406,14 @@ ul.fold>li:nth-child(n+6){display:none}
   </div>
   <div class="band" id="votaOnline">
     <div class="wrap">
-      <div class="center"><h2>Vota Online</h2><p class="lead">Accedi con Google, scegli la tua classe una volta sola e vota dal telefono. Un voto a testa, che non si può cambiare.</p></div>
+      <div class="center"><h2>Vota online</h2><p class="lead">Accedi con Google, scegli la tua classe una volta sola e vota dal telefono. Un voto a testa, che non si può cambiare.</p></div>
       <div class="grid" id="polls" style="margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))"><p class="meta center">Caricamento delle votazioni…</p></div>
       <p class="note center">Sul sito nessuno vede chi ha votato cosa, e non compaiono né nomi né email: per ogni voto si salvano solo la scelta, la classe e un codice anonimo dell'account. Solo i rappresentanti, dal pannello di Firebase, potrebbero collegare un codice a un indirizzo email: si impegnano a non farlo mai.</p>
     </div>
   </div>
   <div class="band alt">
     <div class="wrap">
-      <div class="center"><h2>Sondaggi su Carta</h2><p class="lead">Questi due sondaggi girano su carta, in forma anonima: consegna la scheda al tuo rappresentante di classe. I prossimi si votano online, qui sopra.</p></div>
+      <div class="center"><h2>Sondaggi su carta</h2><p class="lead">Questi due sondaggi girano su carta, in forma anonima: consegna la scheda al tuo rappresentante di classe. I prossimi si votano online, qui sopra.</p></div>
       <div class="grid" style="margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))">
         <div class="ballot"><span class="state st-open">Aperto · liceo</span><p class="h5">Cineforum: scegli tu</p><p class="meta">Documentari e spettacoli da vedere insieme durante le assemblee. Scegli fino a tre titoli, e se preferisci film intero con dibattito, spezzoni e dibattito o solo visione.</p><ul class="opts" id="films"></ul><p class="meta">Alcuni titoli sono in lingua originale con sottotitoli. Ogni proiezione va confermata con il docente.</p></div>
         <div class="ballot"><span class="state st-open">Aperto</span><p class="h5">Su cosa lavoriamo prima?</p><p class="meta">Scegli le tre proposte del programma che ti stanno più a cuore e numerale 1, 2 e 3. C'è spazio anche per una proposta che non c'è.</p><ul class="opts" id="prio"></ul></div>
@@ -419,7 +422,7 @@ ul.fold>li:nth-child(n+6){display:none}
   </div>
   <div class="band">
     <div class="wrap">
-      <div class="center"><h2>Prossime Votazioni</h2></div>
+      <div class="center"><h2>Prossime votazioni</h2></div>
       <div class="grid" style="margin-top:40px">
         <div class="ballot"><span class="state st-done">Decise</span><p class="h5">Le gite del liceo 2026/27</p><ul class="opts" style="grid-template-columns:minmax(0,1fr)"><li><b>1ª, 2ª e 3ª liceo:</b> Lisbona</li><li><b>4ª liceo:</b> Londra, al St. Joseph College, con il gemellaggio della rete Liberi di Educare</li><li><b>5ª liceo:</b> Praga, e Roma alla Camera dei Deputati</li></ul><p class="meta">Date e dettagli in arrivo. Le prossime scelte si faranno con un sondaggio nei gruppi di classe, come promesso nel programma.</p></div>
         <div class="ballot"><span class="state st-soon">In attesa di approvazione</span><p class="h5">Questionario sul benessere</p><p class="meta">Anonimo, per liceo e medie: come stai, professori, telefono e sonno, rispetto e bullismo, spazi. Si pubblicano solo i risultati complessivi, mai nomi o dati che facciano riconoscere chi risponde.</p></div>
@@ -428,7 +431,7 @@ ul.fold>li:nth-child(n+6){display:none}
   </div>
   <div class="band alt" id="adminBox" hidden>
     <div class="wrap">
-      <div class="center"><h2>Pannello dei Rappresentanti</h2><p class="lead">Lo vedete solo voi, con l'account dei rappresentanti. Chiudere, riaprire ed eliminare si fa dai pulsanti sotto ogni votazione e proposta.</p></div>
+      <div class="center"><h2>Pannello dei rappresentanti</h2><p class="lead">Lo vedete solo voi, con l'account dei rappresentanti. Chiudere, riaprire ed eliminare si fa dai pulsanti sotto ogni votazione e proposta.</p></div>
       <form class="paper form" id="newPoll" style="margin-top:32px;max-width:720px;margin-inline:auto">
         <p class="h5">Apri una nuova votazione</p>
         <div class="qk"><span class="meta">Parti da un modello:</span><button type="button" class="chip" data-tpl="sino">Sì o no</button><button type="button" class="chip" data-tpl="film">Cineforum</button><button type="button" class="chip" data-tpl="prio">Priorità del programma</button></div>
@@ -453,7 +456,7 @@ ul.fold>li:nth-child(n+6){display:none}
   </div>
   <div class="band" id="propOnline">
     <div class="wrap">
-      <div class="center"><h2>Proposte Online</h2><p class="lead">Scrivi la tua proposta e falla firmare dai compagni direttamente dal telefono. Con 30 firme del liceo arriva al Consiglio d'istituto, che deve rispondere entro 30 giorni.</p></div>
+      <div class="center"><h2>Proposte online</h2><p class="lead">Scrivi la tua proposta e falla firmare dai compagni direttamente dal telefono. Con 30 firme del liceo arriva al Consiglio d'istituto, che deve rispondere entro 30 giorni.</p></div>
       <div id="propLogin" class="center" style="margin-top:28px"></div>
       <form class="paper form" id="propForm" hidden style="margin-top:32px;max-width:720px;margin-inline:auto">
         <p class="h5">Scrivi una proposta</p>
@@ -468,7 +471,7 @@ ul.fold>li:nth-child(n+6){display:none}
   </div>
   <div class="band alt">
     <div class="wrap">
-      <div class="center"><h2>La Bacheca Idee e Segnalazioni</h2><p class="lead">In corridoio, curata dai rappresentanti. Stiamo liberando lo spazio: a breve la trovi montata.</p></div>
+      <div class="center"><h2>La bacheca idee e segnalazioni</h2><p class="lead">In corridoio, curata dai rappresentanti. Stiamo liberando lo spazio: a breve la trovi montata.</p></div>
       <div class="steps">
         <div class="step"><b>1</b><p class="h5">Prendi un foglietto</p><p>Verde per una proposta, rosso per una segnalazione.</p></div>
         <div class="step"><b>2</b><p class="h5">Scrivi e firma</p><p>Con nome e classe: senza, non possiamo risponderti.</p></div>
@@ -482,7 +485,7 @@ ul.fold>li:nth-child(n+6){display:none}
   </div>
   <div class="band">
     <div class="wrap">
-      <div class="center"><h2>Il Diritto di Proposta</h2><p class="lead">Una proposta firmata dalla maggioranza degli studenti del liceo riceve dal Consiglio d'istituto una risposta scritta e motivata entro 30 giorni. Lo abbiamo chiesto come nuovo articolo del Regolamento d'istituto.</p></div>
+      <div class="center"><h2>Il diritto di proposta</h2><p class="lead">Una proposta firmata dalla maggioranza degli studenti del liceo riceve dal Consiglio d'istituto una risposta scritta e motivata entro 30 giorni. Lo abbiamo chiesto come nuovo articolo del Regolamento d'istituto.</p></div>
       <div class="grid g3" style="margin-top:40px">
         <div class="step" style="text-align:center"><p style="font:800 clamp(44px,6vw,64px)/1 Montserrat,sans-serif;color:var(--blue)">30</p><p class="h5" style="margin-top:8px">firme servono</p><p>la metà più uno dei 58 studenti del liceo</p></div>
         <div class="step" style="text-align:center"><p style="font:800 clamp(44px,6vw,64px)/1 Montserrat,sans-serif;color:var(--violet)">30</p><p class="h5" style="margin-top:8px">giorni per rispondere</p><p>dal protocollo in segreteria</p></div>
@@ -509,7 +512,7 @@ ul.fold>li:nth-child(n+6){display:none}
   </div>
   <div class="band alt">
     <div class="wrap">
-      <div class="center"><h2>Il Prossimo Numero</h2><p class="lead">Numero unico per l'anno 2026/27, insieme alle scuole della rete. Al Ficino ci sarà anche un pezzo sui cento anni della nostra scuola.</p></div>
+      <div class="center"><h2>Il prossimo numero</h2><p class="lead">Numero unico per l'anno 2026/27, insieme alle scuole della rete. Al Ficino ci sarà anche un pezzo sui cento anni della nostra scuola.</p></div>
       <div class="grid" style="margin-top:40px">
         <div class="paper"><p class="h5">Le rubriche</p><ul class="rules" id="rubriche"></ul></div>
         <div class="paper"><p class="h5">Vuoi scrivere?</p><ul class="rules"><li>Consegna al docente coordinatore del progetto, prof. Bruno Meucci, <b>entro il 6 gennaio 2027</b>.</li><li>File Word (.doc o .docx), mai PDF.</li><li>Al massimo due pagine e mezzo, Times New Roman corpo 12.</li><li>In cima: titolo, eventuale sottotitolo, nome, classe e scuola.</li><li>Titoli di libri e film in corsivo; citazioni tra virgolette basse «così».</li><li>Immagini grandi in fondo all'articolo, con didascalia.</li></ul></div>
@@ -525,7 +528,7 @@ ul.fold>li:nth-child(n+6){display:none}
   </div>
   <div class="band">
     <div class="wrap">
-      <div class="center"><h2>Mercoledì 23 Dicembre</h2><p class="lead">L'ultimo giorno prima delle vacanze: medie e liceo insieme.</p></div>
+      <div class="center"><h2>Mercoledì 23 dicembre</h2><p class="lead">L'ultimo giorno prima delle vacanze: medie e liceo insieme.</p></div>
       <div class="day23">
         <ol class="sched">
           <li><time>8:10</time><div><b>Lezione</b><span>prime tre ore: 8:10–9:50 e 10:10–11:00, intervallo 9:50–10:10</span></div></li>
@@ -547,7 +550,7 @@ ul.fold>li:nth-child(n+6){display:none}
   </div>
   <div class="band alt">
     <div class="wrap split">
-      <div><h2 style="margin-bottom:28px">Prossime Date</h2><div id="events"></div></div>
+      <div><h2 style="margin-bottom:28px">Prossime date</h2><div id="events"></div></div>
       <div><h2 style="margin-bottom:28px">Notizie</h2><div id="news"></div></div>
     </div>
   </div>
@@ -642,9 +645,9 @@ document.querySelectorAll('[data-art]').forEach(el=>el.innerHTML=art(el.dataset.
 
 /* ---------- contenuti reali ---------- */
 const FEATS=[
- ['paper','Giornale degli Studenti','«I giardini di Kensington», il periodico degli studenti: leggi l\'ultimo numero e scrivi per il prossimo.','#giornale'],
- ['vote','Votazioni Online','Cineforum, priorità del programma e presto la gita: le decisioni importanti le scegliete voi.','#votazioni'],
- ['bulb','Proposte degli Studenti','Foglietto verde in bacheca o sportello all\'intervallo. Con 30 firme il Consiglio d\'istituto deve risponderti.','#proposte']];
+ ['vote','Votazioni Online','Cineforum, priorità del programma e le scelte che riguardano tutti: un voto a testa, dal telefono, in un tocco.','#votazioni','Vai alle votazioni','fVot'],
+ ['bulb','Proposte degli Studenti','Hai un\'idea? Scrivila qui o sul foglietto verde in bacheca. Con 30 firme il Consiglio d\'istituto deve risponderti entro 30 giorni.','#proposte','Proponi o firma','fProp'],
+ ['paper','Giornale degli Studenti','«I giardini di Kensington», il periodico degli studenti: leggi l\'ultimo numero e scrivi per il prossimo.','#giornale','Leggi il giornale','']];
 /* stato di ogni punto: ok = fatto, wip = in corso, todo = da avviare */
 const PROG=[
  ['I','Partecipazione',[['ok','**Sportello sempre aperto:** parla con i rappresentanti quando vuoi'],['wip','**Bacheca in corridoio** per proposte e segnalazioni'],['wip','**Questionario anonimo** sul benessere, due volte l\'anno'],['wip','**Gita e decisioni importanti** scelte da voi, con sondaggi nei gruppi di classe'],['wip','**Diritto di proposta:** con le firme del 50% + 1 degli studenti, il Consiglio d\'istituto deve rispondere entro 30 giorni']]],
@@ -737,7 +740,7 @@ const CONTACTS=[
 
 /* ---------- render ---------- */
 const $=id=>document.getElementById(id);
-$('feats').innerHTML=FEATS.map(f=>`<div class="feat">${IC[f[0]]}<h3>${f[1]}</h3><p>${f[2]}</p><a class="btn" href="${f[3]}">Scopri di più</a></div>`).join('');
+$('feats').innerHTML=FEATS.map(f=>`<a class="feat" href="${f[3]}">${f[5]?`<span class="flag" id="${f[5]}" hidden></span>`:''}${IC[f[0]]}<h3>${f[1]}</h3><p>${f[2]}</p><span class="btn">${f[4]}</span></a>`).join('');
 $('homeDone').innerHTML=DONE.map(d=>`<li><span class="badge ${ST[d[0]][1]}">${ST[d[0]][0]}</span>${esc(d[1])}</li>`).join('');
 const card=a=>`<article class="post"><div class="thumb${a.ill?' ill':''}">${a.ill?ILL[a.ill]:art(a.art)}</div><div class="body"><p class="meta">${esc(a.d)}</p><p class="h5">${esc(a.t)}</p><p style="font-size:16px">${esc(a.x)}</p></div></article>`;
 $('homeNews').innerHTML=NEWS.slice(0,3).map(card).join('');
