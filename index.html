@@ -297,6 +297,14 @@ dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100v
 select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237B68EE' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;cursor:pointer;font-weight:600!important}
 select:focus,input[type=datetime-local]:focus{outline:2px solid var(--blue);outline-offset:1px}
 input[type=datetime-local]{font:15px "Open Sans",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);color-scheme:light dark}
+dialog.ask{border:0;border-radius:20px;padding:24px;width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog.ask[open]{display:grid;gap:10px;animation:pop .18s ease-out}dialog.ask::backdrop{background:rgba(10,15,40,.55)}
+dialog.ask .h5{margin:0}.askb{display:flex;gap:10px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}.askb .btn{flex:1 1 120px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:var(--alt)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+dialog#clsDlg[open]{animation:pop .18s ease-out}
+ul.fold>li:nth-child(n+6){display:none}
+.more{justify-self:start;background:none;border:0;padding:6px 0;color:var(--blue);font:700 16px Montserrat,sans-serif;cursor:pointer}.more:hover{color:var(--violet)}
 </style>
 </head>
 <body>
@@ -735,6 +743,10 @@ const card=a=>`<article class="post"><div class="thumb${a.ill?' ill':''}">${a.il
 $('homeNews').innerHTML=NEWS.slice(0,3).map(card).join('');
 $('films').innerHTML=FILMS.map(f=>`<li><b>${esc(f[0])}</b><br>${esc(f[1])}</li>`).join('');
 $('prio').innerHTML=PRIO.map(p=>`<li><b>${esc(p)}</b></li>`).join('');
+// Elenchi lunghi: da telefono se ne vedono pochi, con un pulsante per aprirli tutti.
+['films','prio'].forEach(id=>{const ul=$(id),n=ul.children.length;if(n<=6)return;ul.classList.add('fold');
+  const bt=document.createElement('button');bt.type='button';bt.className='more';bt.textContent=`Mostra tutti (${n})`;
+  bt.onclick=()=>{const o=ul.classList.toggle('fold');bt.textContent=o?`Mostra tutti (${n})`:'Mostra meno';if(o)ul.closest('.ballot').scrollIntoView({block:'start'})};ul.after(bt)});
 $('toc').innerHTML=TOC.map(s=>`<div><h3>${esc(s[0])}</h3>${s[1].map(a=>`<p>${esc(a[0])}<br><small>${esc(a[1])}</small></p>`).join('')}</div>`).join('');
 $('rubriche').innerHTML=RUBRICHE.map(r=>`<li>${esc(r)}</li>`).join('');
 const mesi=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];

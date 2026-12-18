@@ -23,6 +23,13 @@ function left(t){const ms=t.toDate()-Date.now();if(ms<=0)return 'chiusa';const m
 const who=c=>c.length===8?'tutti, liceo e medie':(c.length===5&&LICEO.every(x=>c.includes(x))?'tutto il liceo':(c.length===3&&MEDIE.every(x=>c.includes(x))?'tutte le medie':c.map(x=>LBL[x]).join(', ')));
 const sel=(p,v)=>p.max>1?(v.os||[]):(typeof v.o==='number'?[v.o]:[]);
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,4500)}
+// Finestra di conferma con la grafica del sito, al posto di quella grigia del browser.
+function ask(title,msg,ok='Conferma',danger=false){return new Promise(res=>{
+  const d=document.createElement('dialog');d.className='ask';
+  d.innerHTML=`<p class="h5"></p><p class="meta"></p><div class="askb"><button class="btn sm ghost" value="0">Annulla</button><button class="btn sm${danger?' red':''}" value="1"></button></div>`;
+  d.querySelector('.h5').textContent=title;d.querySelector('.meta').textContent=msg;d.querySelector('[value="1"]').textContent=ok;
+  let v=false;d.addEventListener('click',e=>{const b=e.target.closest('button');if(b){v=b.value==='1';d.close()}else if(e.target===d)d.close()});
+  d.addEventListener('close',()=>{d.remove();res(v)});document.body.append(d);d.showModal();d.querySelector('[value="1"]').focus()})}
 function fail(e){console.warn(e);toast(e&&e.code==='permission-denied'?'Operazione non permessa: forse hai già votato o la votazione è chiusa.':'Qualcosa non ha funzionato. Riprova tra poco.')}
 const SHARE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
 async function share(title,text,url){
@@ -129,7 +136,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('form.vote
   const picked=[...f.querySelectorAll('[name=o]:checked')].map(x=>+x.value);
   if(!picked.length)return toast('Scegli almeno un\'opzione.');
   if(p.max>1&&picked.length>p.max)return toast(`Puoi scegliere al massimo ${p.max} opzioni.`);
-  if(!confirm(`Confermi il voto per «${picked.map(i=>p.options[i]).join(', ')}»? Non si potrà cambiare.`))return;
+  if(!await ask('Confermi il voto?',`Hai scelto: ${picked.map(i=>p.options[i]).join(', ')}. Il voto non si potrà cambiare.`,'Vota'))return;
   f.querySelector('button').disabled=true;
   const data=p.max>1?{os:picked,cls,at:serverTimestamp()}:{o:picked[0],cls,at:serverTimestamp()};
   try{await setDoc(doc(db,'polls',p.id,'votes',user.uid),data);toast('Voto registrato. Grazie!');SAD.offerInstall&&setTimeout(()=>SAD.offerInstall(true),1500)}catch(er){fail(er);f.querySelector('button').disabled=false}});
@@ -150,8 +157,8 @@ document.addEventListener('click',async e=>{
   const tg=t.closest('[data-toggle]');if(tg){const p=polls.find(x=>x.id===tg.dataset.toggle);
     const upd={open:!p.open};if(!p.open&&p.closes.toDate()<new Date(Date.now()+864e5))upd.closes=Timestamp.fromDate(new Date(Date.now()+7*864e5));
     try{await updateDoc(doc(db,'polls',p.id),upd)}catch(er){fail(er)}return}
-  const dl=t.closest('[data-del]');if(dl){if(!confirm('Eliminare la votazione? Sparisce dal sito per tutti.'))return;try{await deleteDoc(doc(db,'polls',dl.dataset.del))}catch(er){fail(er)}return}
-  const dp=t.closest('[data-delp]');if(dp){if(!confirm('Eliminare questa proposta? Sparisce dal sito per tutti.'))return;try{await deleteDoc(doc(db,'proposals',dp.dataset.delp))}catch(er){fail(er)}return}
+  const dl=t.closest('[data-del]');if(dl){if(!await ask('Eliminare la votazione?','Sparisce dal sito per tutti, con i voti già dati.','Elimina',true))return;try{await deleteDoc(doc(db,'polls',dl.dataset.del))}catch(er){fail(er)}return}
+  const dp=t.closest('[data-delp]');if(dp){if(!await ask('Eliminare la proposta?','Sparisce dal sito per tutti, con le firme raccolte.','Elimina',true))return;try{await deleteDoc(doc(db,'proposals',dp.dataset.delp))}catch(er){fail(er)}return}
   const tv=t.closest('[data-tovote]');if(tv){const p=props.find(x=>x.id===tv.dataset.tovote);
     fill({t:'Proposta: '+p.t,d:p.x,opts:['Favorevole','Contrario','Astenuto'],classes:ALL,max:1,from:p.id});
     toast('Controlla chi vota e la chiusura, poi tocca «Apri la votazione».');return}
@@ -163,7 +170,7 @@ document.addEventListener('click',async e=>{
   const sg=t.closest('[data-sign]');if(sg)return;
 });
 document.addEventListener('click',async e=>{const sg=e.target.closest('[data-sign]');if(!sg)return;
-  if(!confirm('Firmi questa proposta? La firma non si può togliere.'))return;sg.disabled=true;
+  if(!await ask('Firmi questa proposta?','La firma conta per arrivare alle 30 necessarie e non si può togliere. Il tuo nome non compare.','Firma'))return;sg.disabled=true;
   try{await setDoc(doc(db,'proposals',sg.dataset.sign,'signs',user.uid),{cls,at:serverTimestamp()});toast('Firma aggiunta. Grazie! Ora condividila con i compagni.')}catch(er){fail(er);sg.disabled=false}});
 document.addEventListener('change',async e=>{
   const s=e.target.closest('[data-st]');if(s&&admin){try{await updateDoc(doc(db,'proposals',s.dataset.st),{st:s.value})}catch(er){fail(er)}return}
@@ -221,6 +228,6 @@ function renderProps(){
 }
 $('propForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,t=f.t.value.trim(),x=f.x.value.trim();
   if(t.length<5||x.length<10)return toast('Scrivi un titolo e qualche riga di spiegazione.');
-  if(!confirm('Pubblichi la proposta? La vedranno tutti, con la tua classe ma senza il tuo nome.'))return;
+  if(!await ask('Pubblichi la proposta?','La vedranno tutti, con la tua classe ma senza il tuo nome.','Pubblica'))return;
   f.querySelector('button').disabled=true;
   try{await addDoc(collection(db,'proposals'),{t,x,cls,by:user.uid,at:serverTimestamp(),st:'firme'});f.reset();toast('Proposta pubblicata! Ora condividila per raccogliere le firme.')}catch(er){fail(er)}f.querySelector('button').disabled=false});
