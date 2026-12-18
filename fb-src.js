@@ -1,7 +1,7 @@
 // Votazioni, proposte e accesso con Google del sito Scuola Attiva e Democratica.
 import {initializeApp} from 'firebase/app';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'firebase/auth';
-import {getMessaging,getToken,isSupported} from 'firebase/messaging';
+import {getMessaging,getToken,deleteToken,isSupported} from 'firebase/messaging';
 import {getFirestore,collection,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,serverTimestamp,Timestamp} from 'firebase/firestore';
 
 const app=initializeApp({apiKey:"AIzaSyDJuEvPhPR0AIyEWlVcUnq0c1UB1RbBPXw",authDomain:"scuola-attiva-e-democratica.firebaseapp.com",projectId:"scuola-attiva-e-democratica",storageBucket:"scuola-attiva-e-democratica.firebasestorage.app",messagingSenderId:"904652752037",appId:"1:904652752037:web:ce35a74c5e8f64b49ff94c"});
@@ -92,10 +92,12 @@ async function notifOn(){if(!notifOK){if(ios&&!standalone)return toast('Su iPhon
   if(await saveToken())toast('Fatto! Ti avvisiamo quando si apre una votazione.');notifUI()}
 function notifUI(){const box=$('notifBox');if(!box)return;const on=notifOK&&Notification.permission==='granted'&&localStorage.getItem('notif'),blocked=notifOK&&Notification.permission==='denied';
   const show=!!VAPID&&(notifOK||(ios&&!standalone));box.hidden=!show;if(!show)return;
-  box.innerHTML=on?`<span class="nb on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><p><b>Notifiche attive.</b> Ti avvisiamo quando si apre una votazione.</p>`
-   :blocked?`<span class="nb off"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><p><b>Notifiche bloccate.</b> Per riattivarle: lucchetto accanto all'indirizzo → Notifiche → Consenti.</p>`
-   :`<span class="nb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><p><b>Non perderti le votazioni.</b> Ti mandiamo un avviso quando se ne apre una, niente altro.</p><button class="btn sm" data-notif>Avvisami</button>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-notif]'))notifOn()});
+  box.innerHTML=on?`<span class="nb on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><p><b>Notifiche attive</b>Ti avvisiamo quando si apre una votazione.</p><button class="lnk" data-notifoff>Disattiva</button>`
+   :blocked?`<span class="nb off"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><p><b>Notifiche bloccate</b>Per riattivarle: lucchetto accanto all'indirizzo → Notifiche → Consenti.</p>`
+   :`<span class="nb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><p><b>Non perderti le votazioni</b>Ti mandiamo un avviso quando se ne apre una, niente altro.</p><button class="btn sm" data-notif>Avvisami</button>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-notif]'))notifOn();if(e.target.closest('[data-notifoff]'))notifOff()});
+async function notifOff(){if(!await ask('Disattivare le notifiche?','Non riceverai più gli avvisi delle votazioni su questo telefono. Puoi riattivarle quando vuoi.','Disattiva'))return;
+  try{await deleteToken(getMessaging(app))}catch(e){}localStorage.removeItem('notif');notifUI();toast('Notifiche disattivate.')}
 notifInit();
 $('clsGo').onclick=async()=>{if(!pick||!user)return;$('clsGo').disabled=true;
   try{await setDoc(doc(db,'users',user.uid),{cls:pick,at:serverTimestamp()});cls=pick;$('clsDlg').close();toast('Fatto! Ora puoi votare e firmare.');acct();all();if(localStorage.getItem('notif')&&notifOK&&Notification.permission==='granted')saveToken(true)}catch(e){fail(e);$('clsGo').disabled=false}};
