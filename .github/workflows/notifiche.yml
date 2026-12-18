@@ -1,0 +1,27 @@
+# Notifiche delle votazioni: controlla ogni 15 minuti, dalle 7 alle 22 (ora italiana circa).
+# Si può lanciare anche a mano: Actions → Notifiche → Run workflow.
+name: Notifiche
+on:
+  schedule:
+    - cron: '*/15 5-21 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: notifiche
+  cancel-in-progress: false
+jobs:
+  invia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepara
+        run: npm install --prefix notifiche --no-save --no-audit --no-fund firebase-admin@13
+      - name: Manda le notifiche
+        run: node notifiche/invia.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}

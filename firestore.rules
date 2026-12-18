@@ -48,6 +48,15 @@ service cloud.firestore {
     }
 
     // Proposte: chiunque abbia fatto l'accesso ne scrive una; lo stato lo cambia chi gestisce.
+    // Token per le notifiche: chiunque può registrare il proprio telefono, nessuno può leggere l'elenco
+    // (lo legge solo il controllo automatico su GitHub, con la chiave di servizio).
+    match /tokens/{t} {
+      allow create, update: if request.resource.data.keys().hasOnly(['at','cls'])
+        && request.resource.data.at == request.time
+        && (request.resource.data.cls == null || request.resource.data.cls in classes());
+      allow read, delete: if false;
+    }
+
     match /proposals/{p} {
       allow read: if true;
       allow create: if signedIn()

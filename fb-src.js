@@ -1,10 +1,13 @@
 // Votazioni, proposte e accesso con Google del sito Scuola Attiva e Democratica.
 import {initializeApp} from 'firebase/app';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'firebase/auth';
+import {getMessaging,getToken,isSupported} from 'firebase/messaging';
 import {getFirestore,collection,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,serverTimestamp,Timestamp} from 'firebase/firestore';
 
 const app=initializeApp({apiKey:"AIzaSyDJuEvPhPR0AIyEWlVcUnq0c1UB1RbBPXw",authDomain:"scuola-attiva-e-democratica.firebaseapp.com",projectId:"scuola-attiva-e-democratica",storageBucket:"scuola-attiva-e-democratica.firebasestorage.app",messagingSenderId:"904652752037",appId:"1:904652752037:web:ce35a74c5e8f64b49ff94c"});
 const auth=getAuth(app),db=getFirestore(app);
+// Chiave pubblica per le notifiche (Firebase → Impostazioni progetto → Cloud Messaging → Certificati web push). Vuota = notifiche spente.
+const VAPID='';
 const ADMINS=['rappresentanti.ficino@gmail.com'];
 const CLS=[['1M','1ª media'],['2M','2ª media'],['3M','3ª media'],['1L','1ª liceo'],['2L','2ª liceo'],['3L','3ª liceo'],['4L','4ª liceo'],['5L','5ª liceo']];
 const LBL=Object.fromEntries(CLS);
@@ -77,8 +80,25 @@ function openCls(){const d=$('clsDlg');pick=null;$('clsGo').disabled=true;$('cls
   if(!d.open)d.showModal()}
 $('clsGrid').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;pick=b.dataset.c;[...$('clsGrid').children].forEach(x=>x.classList.toggle('sel',x===b));$('clsGo').disabled=false;$('clsGo').textContent='Confermo: '+LBL[pick]};
 $('clsLater').onclick=()=>$('clsDlg').close();
+// Notifiche: "Avvisami quando si vota". Il token resta anonimo: serve solo a mandare l'avviso a questo telefono.
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+let notifOK=false;
+async function notifInit(){notifOK=!!VAPID&&'Notification' in window&&'serviceWorker' in navigator&&location.protocol==='https:'&&await isSupported().catch(()=>false);
+  if(notifOK&&Notification.permission==='granted'&&localStorage.getItem('notif'))saveToken(true);notifUI()}
+async function saveToken(quiet){try{const reg=await navigator.serviceWorker.ready;const t=await getToken(getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg});
+  if(t){await setDoc(doc(db,'tokens',t),{at:serverTimestamp(),cls:cls||null});localStorage.setItem('notif','1')}return !!t}catch(e){if(!quiet)fail(e);return false}}
+async function notifOn(){if(!notifOK){if(ios&&!standalone)return toast('Su iPhone le notifiche funzionano dall\'app: prima installala (Condividi → Aggiungi alla schermata Home).');return toast('Questo browser non supporta le notifiche. Prova con Chrome.')}
+  const p=await Notification.requestPermission();if(p!=='granted'){notifUI();return toast('Notifiche non attivate. Puoi cambiarle dalle impostazioni del browser.')}
+  if(await saveToken())toast('Fatto! Ti avvisiamo quando si apre una votazione.');notifUI()}
+function notifUI(){const box=$('notifBox');if(!box)return;const on=notifOK&&Notification.permission==='granted'&&localStorage.getItem('notif'),blocked=notifOK&&Notification.permission==='denied';
+  const show=!!VAPID&&(notifOK||(ios&&!standalone));box.hidden=!show;if(!show)return;
+  box.innerHTML=on?`<span class="nb on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><p><b>Notifiche attive.</b> Ti avvisiamo quando si apre una votazione.</p>`
+   :blocked?`<span class="nb off"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><p><b>Notifiche bloccate.</b> Per riattivarle: lucchetto accanto all'indirizzo → Notifiche → Consenti.</p>`
+   :`<span class="nb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><p><b>Non perderti le votazioni.</b> Ti mandiamo un avviso quando se ne apre una, niente altro.</p><button class="btn sm" data-notif>Avvisami</button>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-notif]'))notifOn()});
+notifInit();
 $('clsGo').onclick=async()=>{if(!pick||!user)return;$('clsGo').disabled=true;
-  try{await setDoc(doc(db,'users',user.uid),{cls:pick,at:serverTimestamp()});cls=pick;$('clsDlg').close();toast('Fatto! Ora puoi votare e firmare.');acct();all()}catch(e){fail(e);$('clsGo').disabled=false}};
+  try{await setDoc(doc(db,'users',user.uid),{cls:pick,at:serverTimestamp()});cls=pick;$('clsDlg').close();toast('Fatto! Ora puoi votare e firmare.');acct();all();if(localStorage.getItem('notif')&&notifOK&&Notification.permission==='granted')saveToken(true)}catch(e){fail(e);$('clsGo').disabled=false}};
 
 /* ---------- dati in tempo reale ---------- */
 onSnapshot(query(collection(db,'polls'),orderBy('created','desc')),s=>{

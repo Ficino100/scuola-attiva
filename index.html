@@ -17,7 +17,7 @@
 <meta property="og:locale" content="it_IT">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://scuola-attiva-e-democratica.github.io/">
-<meta name="sad-version" content="20261218225346">
+<meta name="sad-version" content="20261218225913">
 <meta name="description" content="Lo spazio digitale degli studenti del Marsilio Ficino di Figline e Incisa Valdarno: votazioni, proposte, giornale, eventi e il programma dei rappresentanti.">
 <meta name="theme-color" content="#0066CC">
 <link rel="manifest" href="manifest.webmanifest">
@@ -329,6 +329,9 @@ a.feat{position:relative;text-decoration:none;color:inherit}a.feat:hover .btn{ba
 .btn.story{justify-self:start}
 .answer{border-left:4px solid var(--violet);background:var(--alt);border-radius:0 12px 12px 0;padding:12px 16px}.answer .lbl{font:700 13px Montserrat,sans-serif;color:var(--violet);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
 form.ans{display:grid;gap:10px;margin-top:6px}
+.notif{display:flex;align-items:center;gap:14px;max-width:720px;margin:28px auto 0;padding:14px 18px;border-radius:16px;background:var(--alt);border:1px solid var(--line)}
+.notif p{flex:1;font-size:15px;margin:0}.notif .nb{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#e8f1fc;color:var(--blue);flex:none}.notif .nb.on{background:#e3f6ea;color:#1f9d55}.notif .nb.off{background:#fdeaea;color:#c62828}.notif .btn{flex:none}
+@media(max-width:520px){.notif{flex-wrap:wrap}.notif .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -428,6 +431,7 @@ form.ans{display:grid;gap:10px;margin-top:6px}
   <div class="band" id="votaOnline">
     <div class="wrap">
       <div class="center"><h2>Vota online</h2><p class="lead">Accedi con Google, scegli la tua classe una volta sola e vota dal telefono. Un voto a testa, che non si può cambiare.</p></div>
+      <div class="notif" id="notifBox" hidden></div>
       <div class="grid" id="polls" style="margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))"><p class="meta center">Caricamento delle votazioni…</p></div>
       <p class="note center">Sul sito nessuno vede chi ha votato cosa, e non compaiono né nomi né email: per ogni voto si salvano solo la scelta, la classe e un codice anonimo dell'account. Solo i rappresentanti, dal pannello di Firebase, potrebbero collegare un codice a un indirizzo email: si impegnano a non farlo mai.</p>
     </div>
@@ -473,7 +477,8 @@ form.ans{display:grid;gap:10px;margin-top:6px}
 <section class="view" id="v-proposte" hidden>
   <div class="strip"><div class="art" data-art="burst"></div><div class="shade"></div>
     <div class="in"><div class="bulb" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
-      <h1>Proposte degli Studenti</h1><p class="sub">Hai un'idea per migliorare la scuola o un problema da segnalare? Le leggiamo tutte. Rispondiamo a tutte.</p></div>
+      <h1>Proposte degli Studenti</h1><p class="sub">Hai un'idea per migliorare la scuola o un problema da segnalare? Le leggiamo tutte. Rispondiamo a tutte.</p>
+      <div class="quote"><q>Ho imparato che il problema degli altri è eguale al mio. Sortirne tutti insieme è la politica. Sortirne da soli è l'avarizia.</q><cite>– Don Lorenzo Milani e la Scuola di Barbiana, Lettera a una professoressa (1967)</cite></div></div>
   </div>
   <div class="band" id="propOnline">
     <div class="wrap">
@@ -520,7 +525,8 @@ form.ans{display:grid;gap:10px;margin-top:6px}
 <!-- GIORNALE -->
 <section class="view" id="v-giornale" hidden>
   <div class="strip"><div class="art" data-art="net"></div><div class="shade"></div>
-    <div class="in"><h1>Giornale degli Studenti</h1><p class="sub">La voce della nostra comunità, scritta da studenti per studenti.</p></div>
+    <div class="in"><h1>Giornale degli Studenti</h1><p class="sub">La voce della nostra comunità, scritta da studenti per studenti.</p>
+      <div class="quote"><q>Tutti hanno diritto di manifestare liberamente il proprio pensiero con la parola, lo scritto e ogni altro mezzo di diffusione.</q><cite>– Costituzione italiana, articolo 21</cite></div></div>
   </div>
   <div class="band">
     <div class="wrap">
