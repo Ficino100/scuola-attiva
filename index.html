@@ -216,7 +216,7 @@ footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px
 .b-todo{background:var(--alt);color:var(--mute)}
 .done-list{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
 .done-list li{display:flex;gap:10px;align-items:baseline;color:#e6e6ea;font-size:16px}
-.done-list .badge{flex:none}
+.done-list .badge{flex:none;min-width:72px;text-align:center}.done-list li{text-align:left}@media(max-width:760px){.done-list{width:fit-content;max-width:100%;margin-inline:auto}}
 .prog-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--alt);margin:14px 0 8px}
 .prog-bar i{display:block;height:100%}
 .prog-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--mute)}
@@ -287,6 +287,16 @@ dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100v
 .sheet{position:fixed;left:12px;right:12px;bottom:12px;z-index:98;display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px rgba(0,20,80,.3);max-width:560px;margin:auto}
 .sheet .meta{margin-top:4px}.sheetb{grid-column:1/-1;display:flex;align-items:center;gap:18px}
 
+.seg{display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:var(--alt);border:1px solid var(--line);max-width:100%;flex-wrap:wrap}
+.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span{display:block;padding:8px 16px;border-radius:999px;font:600 15px "Open Sans",sans-serif;color:var(--mute);transition:background .2s,color .2s}
+.seg input:checked+span{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(0,102,204,.3)}
+.seg input:focus-visible+span{outline:2px solid var(--violet);outline-offset:2px}
+.seg.sm span{padding:6px 14px;font-size:14px}
+.segf{border:0;padding:0;margin:0;display:grid;gap:8px}.segf legend{font-weight:600;margin-bottom:8px;padding:0}
+select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237B68EE' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;cursor:pointer;font-weight:600!important}
+select:focus,input[type=datetime-local]:focus{outline:2px solid var(--blue);outline-offset:1px}
+input[type=datetime-local]{font:15px "Open Sans",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);color-scheme:light dark}
 </style>
 </head>
 <body>
@@ -419,7 +429,7 @@ dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100v
         <label>Spiegazione (facoltativa)<textarea name="d" rows="2" maxlength="600"></textarea></label>
         <label>Opzioni, una per riga<textarea name="opts" rows="4" required placeholder="Food for Profit&#10;The Great Hack&#10;Inside Job"></textarea></label>
         <fieldset><legend>Chi vota</legend><div class="qk"><button type="button" class="chip" data-q="liceo">Tutto il liceo</button><button type="button" class="chip" data-q="medie">Medie</button><button type="button" class="chip" data-q="tutti">Tutti</button></div><div id="npCls" class="chks"></div></fieldset>
-        <label>Quante opzioni può scegliere ognuno<select name="max"><option value="1">Una sola</option><option value="2">Fino a 2</option><option value="3">Fino a 3</option></select></label>
+        <fieldset class="segf"><legend>Quante opzioni può scegliere ognuno</legend><div class="seg"><label><input type="radio" name="max" value="1" checked><span>Una sola</span></label><label><input type="radio" name="max" value="2"><span>Fino a 2</span></label><label><input type="radio" name="max" value="3"><span>Fino a 3</span></label></div></fieldset>
         <label>Si chiude il<input type="datetime-local" name="closes" required></label>
         <button class="btn" type="submit">Apri la votazione</button>
       </form>
@@ -444,7 +454,7 @@ dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100v
         <p class="meta">Si vede la tua classe, non il tuo nome. Niente offese e niente nomi di compagni o prof: le proposte così le togliamo.</p>
         <button class="btn" type="submit">Pubblica la proposta</button>
       </form>
-      <div id="propTools" class="ptools" hidden><div id="pFilters" class="qk"></div><label class="meta">Ordina <select id="pSort"><option value="firme">Più firmate</option><option value="nuove">Più recenti</option></select></label></div>
+      <div id="propTools" class="ptools" hidden><div id="pFilters" class="qk"></div><div class="seg sm" role="radiogroup" aria-label="Ordina le proposte"><label><input type="radio" name="psort" value="firme" checked><span>Più firmate</span></label><label><input type="radio" name="psort" value="nuove"><span>Più recenti</span></label></div></div>
       <div class="grid" id="props" style="margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))"><p class="meta center">Caricamento delle proposte…</p></div>
     </div>
   </div>

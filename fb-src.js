@@ -167,7 +167,7 @@ document.addEventListener('click',async e=>{const sg=e.target.closest('[data-sig
   try{await setDoc(doc(db,'proposals',sg.dataset.sign,'signs',user.uid),{cls,at:serverTimestamp()});toast('Firma aggiunta. Grazie! Ora condividila con i compagni.')}catch(er){fail(er);sg.disabled=false}});
 document.addEventListener('change',async e=>{
   const s=e.target.closest('[data-st]');if(s&&admin){try{await updateDoc(doc(db,'proposals',s.dataset.st),{st:s.value})}catch(er){fail(er)}return}
-  if(e.target.id==='pSort'){pSort=e.target.value;renderProps()}});
+  if(e.target.name==='psort'){pSort=e.target.value;renderProps()}});
 
 /* ---------- link condivisi: porta alla votazione o proposta giusta ---------- */
 function jump(){if(jumped)return;const pid=want.get('p'),rid=want.get('pr');if(!pid&&!rid)return;
