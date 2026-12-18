@@ -254,6 +254,27 @@ footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px
 @media(max-width:600px){.relax{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .install{display:none}
 .install.show{display:inline-flex}
+.gbtn.on{opacity:1;cursor:pointer}.gbtn.on:hover{border-color:var(--blue)}
+.lnk{background:none;border:0;color:var(--link);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.st-closed{background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute)}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.vote{display:grid;gap:10px}.vopt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;cursor:pointer;font-size:17px}
+.vopt:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)}.vopt input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.voted{font-weight:700;color:var(--link)}
+.bars{list-style:none;padding:0;margin:0;display:grid;gap:10px}.bl{display:flex;justify-content:space-between;gap:12px;font-size:15px}.bl span{color:var(--mute);white-space:nowrap}
+.bt{display:block;height:10px;border-radius:99px;background:var(--alt);overflow:hidden;margin-top:4px}.bt i{display:block;height:100%;background:var(--violet);border-radius:99px}.bars .top .bt i{background:var(--blue)}
+.adm{display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px dashed var(--line)}.btn.sm{min-height:38px;padding:0 16px;font-size:14px}.btn.red{background:#c0392b}
+.adm select{font:15px "Open Sans",sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ptext{white-space:pre-line}
+.form label{display:grid;gap:6px;font-weight:600;font-size:15px}.form input,.form textarea{font:16px "Open Sans",sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.form input:focus,.form textarea:focus{outline:2px solid var(--blue);border-color:transparent}.form fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}.form legend{font-weight:600;font-size:15px;margin-bottom:6px}
+.chks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.chk{display:flex!important;align-items:center;gap:8px;font-weight:400!important;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.qk{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:600 15px "Open Sans",sans-serif;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.chip.sel{border-color:var(--blue);background:var(--blue);color:#fff}
+dialog#clsDlg{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}dialog#clsDlg::backdrop{background:rgba(10,15,40,.55)}
+#clsDlg .meta{margin:8px 0 16px}.dlgb{display:flex;align-items:center;gap:18px;margin-top:18px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:14px;z-index:99;max-width:calc(100vw - 32px);font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -299,11 +320,7 @@ footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px
     <input id="q" type="search" placeholder="Per esempio: tombola, colletta, aula relax" autocomplete="off">
     <ul class="res" id="res"></ul>
   </div>
-  <div class="panel" id="lPanel" hidden>
-    <p class="h5">Accedi con Google</p>
-    <p class="meta" style="margin-top:8px">L'accesso con l'account della scuola arriverà insieme alle votazioni online. Servirà a votare una sola volta e a firmare le proposte.</p>
-    <button class="gbtn" disabled><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.2z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.8-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>Accedi con Google (in arrivo)</button>
-  </div>
+  <div class="panel" id="lPanel" hidden><div id="acct"><p class="meta">Caricamento…</p></div></div>
 </header>
 
 <main>
@@ -353,23 +370,43 @@ footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px
     <div class="in"><h1>Votazioni Online</h1><p class="sub">Le decisioni importanti, a partire dalla gita, le scegliete voi: una testa, un voto.</p>
       <div class="quote"><q>Credo che vivere voglia dire essere partigiani.</q><cite>– Antonio Gramsci, Odio gli indifferenti (1917)</cite></div></div>
   </div>
-  <div class="band">
+  <div class="band" id="votaOnline">
     <div class="wrap">
-      <div class="center"><h2>Sondaggi in Corso</h2><p class="lead">Per ora si vota su carta, in forma anonima: consegna la scheda al tuo rappresentante di classe. I risultati vanno in bacheca e qui.</p></div>
+      <div class="center"><h2>Vota Online</h2><p class="lead">Accedi con Google, scegli la tua classe una volta sola e vota dal telefono. Un voto a testa, che non si può cambiare.</p></div>
+      <div class="grid" id="polls" style="margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))"><p class="meta center">Caricamento delle votazioni…</p></div>
+      <p class="note center">Sul sito nessuno vede chi ha votato cosa, e non compaiono né nomi né email: per ogni voto si salvano solo la scelta e la classe. L'elenco tecnico dei voti lo possono aprire solo i rappresentanti, che si impegnano a non usarlo per risalire a chi ha votato.</p>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+      <div class="center"><h2>Sondaggi su Carta</h2><p class="lead">Per ora si vota su carta, in forma anonima: consegna la scheda al tuo rappresentante di classe. I risultati vanno in bacheca e qui.</p></div>
       <div class="grid" style="margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))">
         <div class="ballot"><span class="state st-open">Aperto · liceo</span><p class="h5">Cineforum: scegli tu</p><p class="meta">Documentari e spettacoli da vedere insieme durante le assemblee. Scegli fino a tre titoli, e se preferisci film intero con dibattito, spezzoni e dibattito o solo visione.</p><ul class="opts" id="films"></ul><p class="meta">Alcuni titoli sono in lingua originale con sottotitoli. Ogni proiezione va confermata con il docente.</p></div>
         <div class="ballot"><span class="state st-open">Aperto</span><p class="h5">Su cosa lavoriamo prima?</p><p class="meta">Scegli le tre proposte del programma che ti stanno più a cuore e numerale 1, 2 e 3. C'è spazio anche per una proposta che non c'è.</p><ul class="opts" id="prio"></ul></div>
       </div>
     </div>
   </div>
-  <div class="band alt">
+  <div class="band">
     <div class="wrap">
       <div class="center"><h2>Prossime Votazioni</h2></div>
       <div class="grid" style="margin-top:40px">
         <div class="ballot"><span class="state st-done">Decise</span><p class="h5">Le gite del liceo 2026/27</p><ul class="opts" style="grid-template-columns:minmax(0,1fr)"><li><b>1ª, 2ª e 3ª liceo:</b> Lisbona</li><li><b>4ª liceo:</b> Londra, al St. Joseph College, con il gemellaggio della rete Liberi di Educare</li><li><b>5ª liceo:</b> Praga, e Roma alla Camera dei Deputati</li></ul><p class="meta">Date e dettagli in arrivo. Le prossime scelte si faranno con un sondaggio nei gruppi di classe, come promesso nel programma.</p></div>
         <div class="ballot"><span class="state st-soon">In attesa di approvazione</span><p class="h5">Questionario sul benessere</p><p class="meta">Anonimo, per liceo e medie: come stai, professori, telefono e sonno, rispetto e bullismo, spazi. Si pubblicano solo i risultati complessivi, mai nomi o dati che facciano riconoscere chi risponde.</p></div>
-        <div class="ballot"><span class="state st-soon">In arrivo</span><p class="h5">Voto online con l'account della scuola</p><p class="meta">Stiamo preparando il voto da telefono, una sola volta a testa. Fino ad allora vale la scheda di carta.</p></div>
       </div>
+    </div>
+  </div>
+  <div class="band alt" id="adminBox" hidden>
+    <div class="wrap">
+      <div class="center"><h2>Pannello dei Rappresentanti</h2><p class="lead">Lo vedete solo voi, con l'account dei rappresentanti. Chiudere, riaprire ed eliminare si fa dai pulsanti sotto ogni votazione e proposta.</p></div>
+      <form class="paper form" id="newPoll" style="margin-top:32px;max-width:720px;margin-inline:auto">
+        <p class="h5">Apri una nuova votazione</p>
+        <label>Domanda<input name="t" required maxlength="140" placeholder="Per esempio: Che film vediamo all'assemblea di gennaio?"></label>
+        <label>Spiegazione (facoltativa)<textarea name="d" rows="2" maxlength="600"></textarea></label>
+        <label>Opzioni, una per riga<textarea name="opts" rows="4" required placeholder="Food for Profit&#10;The Great Hack&#10;Inside Job"></textarea></label>
+        <fieldset><legend>Chi vota</legend><div class="qk"><button type="button" class="chip" data-q="liceo">Tutto il liceo</button><button type="button" class="chip" data-q="medie">Medie</button><button type="button" class="chip" data-q="tutti">Tutti</button></div><div id="npCls" class="chks"></div></fieldset>
+        <label>Si chiude il<input type="datetime-local" name="closes" required></label>
+        <button class="btn" type="submit">Apri la votazione</button>
+      </form>
     </div>
   </div>
 </section>
@@ -380,7 +417,21 @@ footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px
     <div class="in"><div class="bulb" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
       <h1>Proposte degli Studenti</h1><p class="sub">Hai un'idea per migliorare la scuola o un problema da segnalare? Le leggiamo tutte. Rispondiamo a tutte.</p></div>
   </div>
-  <div class="band">
+  <div class="band" id="propOnline">
+    <div class="wrap">
+      <div class="center"><h2>Proposte Online</h2><p class="lead">Scrivi la tua proposta e falla firmare dai compagni direttamente dal telefono. Con 30 firme del liceo arriva al Consiglio d'istituto, che deve rispondere entro 30 giorni.</p></div>
+      <div id="propLogin" class="center" style="margin-top:28px"></div>
+      <form class="paper form" id="propForm" hidden style="margin-top:32px;max-width:720px;margin-inline:auto">
+        <p class="h5">Scrivi una proposta</p>
+        <label>Titolo<input name="t" required minlength="5" maxlength="120" placeholder="Per esempio: Microonde in aula relax"></label>
+        <label>Cosa proponi e perché<textarea name="x" rows="4" required minlength="10" maxlength="2000"></textarea></label>
+        <p class="meta">Si vede la tua classe, non il tuo nome. Niente offese e niente nomi di compagni o prof: le proposte così le togliamo.</p>
+        <button class="btn" type="submit">Pubblica la proposta</button>
+      </form>
+      <div class="grid" id="props" style="margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))"><p class="meta center">Caricamento delle proposte…</p></div>
+    </div>
+  </div>
+  <div class="band alt">
     <div class="wrap">
       <div class="center"><h2>La Bacheca Idee e Segnalazioni</h2><p class="lead">In corridoio, curata dai rappresentanti. Stiamo liberando lo spazio: a breve la trovi montata.</p></div>
       <div class="steps">
@@ -394,15 +445,15 @@ footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px
       </div>
     </div>
   </div>
-  <div class="band alt">
+  <div class="band">
     <div class="wrap">
       <div class="center"><h2>Il Diritto di Proposta</h2><p class="lead">Una proposta firmata dalla maggioranza degli studenti del liceo riceve dal Consiglio d'istituto una risposta scritta e motivata entro 30 giorni. Lo abbiamo chiesto come nuovo articolo del Regolamento d'istituto.</p></div>
       <div class="grid g3" style="margin-top:40px">
         <div class="step" style="text-align:center"><p style="font:800 clamp(44px,6vw,64px)/1 Montserrat,sans-serif;color:var(--blue)">30</p><p class="h5" style="margin-top:8px">firme servono</p><p>la metà più uno dei 58 studenti del liceo</p></div>
         <div class="step" style="text-align:center"><p style="font:800 clamp(44px,6vw,64px)/1 Montserrat,sans-serif;color:var(--violet)">30</p><p class="h5" style="margin-top:8px">giorni per rispondere</p><p>dal protocollo in segreteria</p></div>
-        <div class="step" style="text-align:center"><p style="font:800 clamp(44px,6vw,64px)/1 Montserrat,sans-serif;color:var(--blue)">0</p><p class="h5" style="margin-top:8px">proposte finora</p><p>la prima può essere la tua</p></div>
+        <div class="step" style="text-align:center"><p style="font:800 clamp(44px,6vw,64px)/1 Montserrat,sans-serif;color:var(--blue)" id="propCount">0</p><p class="h5" style="margin-top:8px">proposte online</p><p>la prima può essere la tua</p></div>
       </div>
-      <p class="note center">Le firme si raccolgono all'intervallo, mai durante le lezioni, su un foglio per classe. L'elenco dei firmatari è riservato e serve solo a contare le firme.</p>
+      <p class="note center">Si firma qui sul sito oppure su carta, all'intervallo e mai durante le lezioni. Chi ha firmato non compare da nessuna parte: si conta solo quante firme arrivano da ogni classe.</p>
     </div>
   </div>
 </section>
@@ -499,6 +550,8 @@ footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px
   </div>
   <div class="vote"><h2>Lista <span>Ficino 100</span></h2><p>La lista che guarda al futuro</p></div>
 </section>
+<dialog id="clsDlg"><p class="h5">In che classe sei?</p><p class="meta">Serve per votare solo dove devi. <b>Si sceglie una volta sola</b>: se sbagli, scrivi ai rappresentanti.</p><div id="clsGrid" class="chks"></div><div class="dlgb"><button class="btn" id="clsGo" disabled>Conferma</button><button class="lnk" id="clsLater">Più tardi</button></div></dialog>
+<div id="toast" role="status" hidden></div>
 </main>
 
 <footer>
@@ -709,5 +762,6 @@ ib.addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
+<script type="module" src="fb.js"></script>
 </body>
 </html>
