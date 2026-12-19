@@ -142,13 +142,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-unad
 /* ---------- pannello: quanti si sono iscritti, classe per classe ---------- */
 async function stats(){const box=$('stats');if(!box)return;box.innerHTML='<p class="meta">Conto gli iscritti…</p>';
   try{const [s,dv]=await Promise.all([getDocs(collection(db,'users')),getDocs(collection(db,'devices')).catch(()=>null)]);const n={};s.forEach(d=>{const c=d.data().cls;n[c]=(n[c]||0)+1});
-    const tot=s.size,sz=Object.values(SIZE).reduce((a,b)=>a+b,0);let dev={t:0,app:0,notif:0};
-    if(dv)dv.forEach(d=>{const x=d.data();dev.t++;if(x.app)dev.app++;if(x.notif)dev.notif++});
+    const tot=s.size,sz=Object.values(SIZE).reduce((a,b)=>a+b,0);let dev={t:0,in:0,app:0,notif:0};
+    if(dv)dv.forEach(d=>{const x=d.data();dev.t++;if(x.in)dev.in++;if(x.app)dev.app++;if(x.notif)dev.notif++});
     box.innerHTML=`<div class="sh"><p class="h5">Iscritti: ${tot}${sz?` su ${sz} (${Math.round(tot*100/sz)}%)`:''}</p><button class="btn sm ghost" data-stats>Aggiorna</button></div>
-    ${dv?`<div class="tiles"><div><b>${dev.t}</b><span>hanno aperto il sito</span></div><div><b>${dev.app}</b><span>hanno installato l'app</span></div><div><b>${dev.notif}</b><span>hanno attivato le notifiche</span></div></div>`:''}
+    ${dv?`<div class="tiles"><div><b>${dev.t}</b><span>hanno aperto il sito</span></div><div><b>${dev.in}</b><span>hanno fatto l'accesso con Google</span></div><div><b>${dev.app}</b><span>hanno installato l'app</span></div><div><b>${dev.notif}</b><span>hanno attivato le notifiche</span></div></div>`:''}
     <ul class="stl">${CLS.map(([c,l])=>{const k=n[c]||0,z=SIZE[c],pc=z?Math.min(100,Math.round(k*100/z)):null;
       return `<li><span>${l}</span><span class="pb"><i style="width:${pc??Math.min(100,k*4)}%"></i></span><b>${k}${z?` su ${z}`:''}</b></li>`}).join('')}</ul>
-    <p class="meta" style="margin-top:12px">${sz?'Chi manca all\'appello: chiedete ai rappresentanti di classe di girare di nuovo il link.':'Quando sapete quanti studenti ci sono in ogni classe, si vede anche chi manca, in percentuale.'} Gli iscritti sono gli account che hanno scelto la classe. Sito, app e notifiche si contano per telefono: chi entra anche dal computer conta due volte, quindi sono numeri indicativi.</p>`}
+    <p class="meta" style="margin-top:12px">${sz?'Chi manca all\'appello: chiedete ai rappresentanti di classe di girare di nuovo il link.':'Quando sapete quanti studenti ci sono in ogni classe, si vede anche chi manca, in percentuale.'} <b>Iscritti</b>: ogni persona conta una volta sola (account Google con la classe scelta). I quattro riquadri invece contano telefoni e computer: chi usa tutti e due conta due volte, quindi sono numeri indicativi.</p>`}
   catch(e){box.innerHTML='<p class="meta">Non riesco a contare gli iscritti adesso. Riprova tra poco.</p>';console.warn(e)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-stats]'))stats()});
 document.addEventListener('click',e=>{if(!e.target.closest('[data-gopanel]'))return;e.preventDefault();
