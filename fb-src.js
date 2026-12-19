@@ -15,8 +15,8 @@ const CLS=[['1M','1ª media'],['2M','2ª media'],['3M','3ª media'],['1L','1ª l
 const LBL=Object.fromEntries(CLS);
 const ALL=CLS.map(c=>c[0]),LICEO=['1L','2L','3L','4L','5L'],MEDIE=['1M','2M','3M'];
 // Quanti studenti ci sono in ogni classe: se lo inserite, la partecipazione si vede in percentuale.
-const SIZE={'1M':19,'2M':24,'3M':13,'2L':7,'3L':8,'4L':10,'5L':22}; // manca la 1ª liceo; medie da confermare
-const FIRME=30; // metà più uno dei 58 studenti del liceo
+const SIZE={'1M':19,'2M':24,'3M':13,'1L':12,'2L':7,'3L':8,'4L':10,'5L':22}; // liceo 59 (1ª: 7 cl + 5 sc); medie da confermare
+const FIRME=30; // maggioranza dei 59 studenti del liceo (più della metà)
 const MAXOPT=20;
 const ST={firme:['Raccolta firme','st-open'],esame:['Al Consiglio d\'istituto','st-soon'],voto:['In votazione','st-open'],ok:['Approvata','st-done'],no:['Respinta','st-closed']};
 const SAD=window.SAD||{};
