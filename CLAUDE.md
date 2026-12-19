@@ -23,7 +23,7 @@ Ogni push su `main` va online in circa un minuto. Il proprietario scrive in ital
 - `aggiorna-versione.py`: **lanciarlo prima di ogni commit**. Cambia la versione in `index.html` (anche `fb.js?v=`), `version.json` e `sw.js`: chi ha il sito o l'app aperti si aggiorna da solo appena ci torna.
 - `manifest.webmanifest`, `icon-*.png`, `shot-*.webp`: app installabile e anteprime della finestra di installazione.
 - `og.jpg`: anteprima del link su WhatsApp. `locandina.html` / `locandina.pdf`: locandina con QR code. `qr.svg`: QR del sito.
-- `kensington-*.pdf/.webp`: numeri del giornale «I giardini di Kensington» (due all'anno, uno a quadrimestre).
+- `kensington-AAAA-AA-nN.pdf/.webp`: numeri del giornale «I giardini di Kensington» (due all'anno). Elenco in `const ISSUES` (il primo è l'ultimo uscito, in evidenza), sommario dell'ultimo in `const TOC`. PDF alleggeriti con pikepdf (solo immagini), copertine webp 480px.
 
 ## Dati su Firebase (progetto scuola-attiva-e-democratica, Firestore europe-west8)
 - `users/{uid}`: classe (`1M`–`3M`, `1L`–`5L`) e, per il liceo, indirizzo `ind` (`C` classico, `S` scientifico: classi uniche, divise solo in alcune materie). Si scelgono una volta; chi era iscritto prima aggiunge l'indirizzo una volta sola. Li cambia solo l'admin.

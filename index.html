@@ -17,7 +17,7 @@
 <meta property="og:locale" content="it_IT">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://scuola-attiva-e-democratica.github.io/">
-<meta name="sad-version" content="20261219154451">
+<meta name="sad-version" content="20261219161813">
 <meta name="description" content="Lo spazio digitale degli studenti del Marsilio Ficino di Figline e Incisa Valdarno: votazioni, proposte, giornale, eventi e il programma dei rappresentanti.">
 <meta name="theme-color" content="#0066CC">
 <link rel="manifest" href="manifest.webmanifest">
@@ -258,6 +258,20 @@ footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px
 .toc h3:first-child{margin-top:0}
 .toc p{font-size:16px;padding:4px 0}
 .toc p small{color:var(--mute);font-size:14px}
+.tocmore{display:none}
+@media(max-width:640px){.toc.fold>div:nth-child(n+4){display:none}.toc.fold+.tocmore{display:inline-flex;margin-top:18px}}
+.kick-j{font:700 12px/1 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--violet);margin-bottom:8px}
+.arch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 22px;margin-top:40px}
+@media(max-width:1000px){.arch{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.arch{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}}
+.iss{display:flex;flex-direction:column;gap:4px;color:inherit;text-decoration:none}
+.iss img{width:100%;height:auto;aspect-ratio:480/680;object-fit:cover;border-radius:5px;box-shadow:0 8px 22px rgba(0,20,70,.18);margin-bottom:8px;transition:transform .2s,box-shadow .2s}
+.iss:hover img,.iss:focus-visible img{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,20,70,.25)}
+.iss-t{font:700 15px/1.3 Montserrat,sans-serif;color:var(--head)}
+.iss-t em{font-style:normal;color:#fff;background:var(--violet);border-radius:4px;padding:1px 6px;font-size:11px;vertical-align:2px;text-transform:uppercase;letter-spacing:.05em}
+.iss-y,.iss-m{font-size:13px;color:var(--mute)}
+.iss-h{font-size:14px;line-height:1.4}
+@media(max-width:640px){.iss-t{font-size:14px}.iss-h{font-size:13px}}
 .cols2{columns:2 280px;column-gap:40px}
 .cols2>*{break-inside:avoid}
 .rules{display:grid;gap:10px;padding-left:20px;margin:12px 0 0;font-size:16px}
@@ -573,12 +587,19 @@ h1,h2,h3,h4,.h5,.sub,.lead,q,cite{text-wrap:balance}p,li{text-wrap:pretty}
     <div class="wrap">
       <div class="center" style="margin-bottom:48px"><h2>I Giardini di Kensington</h2><p class="lead">Il periodico degli studenti del Marsilio Ficino.</p></div>
       <div class="journal">
-        <div class="cover"><img src="kensington-2025.webp" alt="Copertina de I giardini di Kensington, numero 1 del 2025, con la Notte stellata di Van Gogh" width="640" height="911"><a class="btn" href="kensington-2025.pdf" target="_blank" rel="noopener">Leggi il numero</a><p class="meta center" style="margin-top:8px">PDF, 64 pagine, 16 MB</p></div>
-        <div><p class="h5">Numero 1 · 2025: il sommario</p><div class="toc cols2" id="toc" style="margin-top:18px"></div></div>
+        <div class="cover"><img src="kensington-2025-26-n2.webp" alt="Copertina de I giardini di Kensington, numero 2 del 2025/26, con Le cheval blanc di Paul Gauguin" width="480" height="683"><a class="btn" href="kensington-2025-26-n2.pdf" target="_blank" rel="noopener">Leggi il numero</a><p class="meta center" style="margin-top:8px">PDF, 56 pagine, 8,5 MB</p></div>
+        <div><p class="kick-j">Ultimo numero</p><p class="h5">Numero 2 · Maggio 2026: il sommario</p><div class="toc cols2 fold" id="toc" style="margin-top:18px"></div><button class="btn sm ghost tocmore" type="button" id="tocMore">Mostra tutto il sommario</button></div>
       </div>
     </div>
   </div>
   <div class="band alt">
+    <div class="wrap">
+      <div class="center"><h2>L'archivio</h2><p class="lead">Tutti i numeri usciti, dal più recente. Tocca una copertina per leggerlo.</p></div>
+      <div class="arch" id="arch"></div>
+      <p class="meta center" style="margin-top:28px">Mancano il numero 2 del 2021/22 e il numero 2 del 2023/24: se li hai, <a href="#contatti">scrivici</a>.</p>
+    </div>
+  </div>
+  <div class="band">
     <div class="wrap">
       <div class="center"><h2>Il prossimo numero</h2><p class="lead">Numero unico per l'anno 2026/27, insieme alle scuole della rete. Al Ficino ci sarà anche un pezzo sui cento anni della nostra scuola.</p></div>
       <div class="grid" style="margin-top:40px">
@@ -732,7 +753,7 @@ document.querySelectorAll('[data-art]').forEach(el=>el.innerHTML=art(el.dataset.
 // Le sezioni compaiono con una leggera dissolvenza mentre si scorre (non per chi ha ridotto le animazioni).
 (()=>{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.08});
-  document.querySelectorAll('.band .wrap>.center, .feat, .ev, .paper:not(form), .cover, #homeNews>*, .grid.g3>*, .done-list, .reps img, .prog-sec, .ct').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight*.9){el.classList.add('rv');io.observe(el)}})})();
+  document.querySelectorAll('.band .wrap>.center, .iss, .feat, .ev, .paper:not(form), .cover, #homeNews>*, .grid.g3>*, .done-list, .reps img, .prog-sec, .ct').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight*.9){el.classList.add('rv');io.observe(el)}})})();
 
 /* ---------- contenuti reali ---------- */
 const FEATS=[
@@ -744,7 +765,7 @@ const PROG=[
  ['I','Partecipazione',[['ok','**Sportello sempre aperto:** parla con i rappresentanti quando vuoi'],['wip','**Bacheca in corridoio** per proposte e segnalazioni'],['wip','**Questionario anonimo** sul benessere, due volte l\'anno'],['wip','**Gita e decisioni importanti** scelte da voi, con sondaggi nei gruppi di classe'],['wip','**Diritto di proposta:** con le firme del 50% + 1 degli studenti, il Consiglio d\'istituto deve rispondere entro 30 giorni']]],
  ['II','Didattica e orientamento',[['wip','**Massimo 2** tra verifiche e interrogazioni al giorno, **3 compiti** in classe a settimana'],['todo','**Riscontro anonimo** e costruttivo sulle lezioni'],['todo','**Lezioni a parti invertite:** spieghi tu un argomento che ti appassiona'],['todo','**Assemblee di attualità** con ospiti scelti anche da noi'],['todo','**Orientamento universitario serio**, con l\'Università di Firenze ed ex studenti'],['todo','**Olimpiadi interne** di matematica, cultura generale e scacchi'],['todo','Le attività che organizzi **riconosciute nel curriculum**']]],
  ['III','Benessere e spazi',[['wip','**Ping pong accessibile a tutti:** racchette nuove già comprate, arrivano a scuola con la raccolta delle quote. Con la colletta anche biliardino e profumatori nei bagni'],['wip','**Colletta annuale** (massimo 5 €) per i progetti decisi da voi'],['ok','**Aula relax a turni:** ogni classe almeno un giorno a settimana'],['todo','**Angolo biblioteca** per prendere e lasciare libri'],['todo','**Incontri in classe con lo psicologo** della scuola']]],
- ['IV','Attività culturali',[['wip','**Cineforum di attualità:** più film in contemporanea, scegli tu la sala'],['todo','**Forum di attualità:** una giornata di conferenze e confronto'],['wip','**Giornalino** «I giardini di Kensington» online'],['todo','**Sezione giovani** al Festival della Cultura Umanistica']]],
+ ['IV','Attività culturali',[['wip','**Cineforum di attualità:** più film in contemporanea, scegli tu la sala'],['todo','**Forum di attualità:** una giornata di conferenze e confronto'],['ok','**Giornalino** «I giardini di Kensington» online: tutti i numeri nell\'archivio'],['todo','**Sezione giovani** al Festival della Cultura Umanistica']]],
  ['V','Centenario ed eventi',[['wip','**Concorso di decorazioni natalizie** e pranzo a scuola il 23 dicembre'],['todo','**Mostra o documentario** sui cento anni della scuola'],['todo','**Spettacolo teatrale** del centenario'],['wip','**Notte bianca gratuita:** cinema, musica, giochi e teatro'],['todo','**Capsula del tempo** da riaprire nel 2046']]],
  ['VI','Solidarietà',[['todo','**Volontariato** in oratorio e nelle strutture vicine'],['todo','**Fondo di solidarietà** perché nessuno resti escluso dalle gite'],['todo','**Borse di studio** «Adotta uno studente»'],['todo','**Mercatino dei libri usati** a metà prezzo, a fine maggio']]]];
 const ST={ok:['Fatto','b-ok'],wip:['In corso','b-wip'],todo:['Da avviare','b-todo']};
@@ -819,7 +840,8 @@ const EVENTS=[
  {d:'2027-01-18',t:'Si sceglie e si ordina il biliardino',w:'In base al totale raccolto',x:'Montaggio e inaugurazione a fine gennaio, con il rendiconto in bacheca.'}];
 const FILMS=[['Food for Profit','cibo, allevamenti intensivi e soldi pubblici'],['Eating Our Way to Extinction','cosa mangiamo e cosa succede al pianeta'],['The Game Changers','sport, alimentazione e prestazioni degli atleti'],['NAZA','militari raccontano come si decidono gli attacchi su una popolazione civile'],['No Other Land','un villaggio che rischia di sparire, raccontato da due amici · Oscar 2025'],['The Gatekeepers','sei ex capi dei servizi segreti raccontano le loro scelte'],['Citizenfour','Snowden e la sorveglianza di massa · Oscar 2015'],['The Six Billion Dollar Man','Assange, Wikileaks e la libertà di stampa'],['Assange · Colpirne uno per educarne cento','spettacolo teatrale'],['Why We Fight','l\'industria delle armi e le guerre americane'],['Dirty Wars','le guerre segrete degli Stati Uniti nel mondo'],['Coup 53','il colpo di Stato in Iran organizzato da CIA e servizi britannici'],['The Fog of War','il ministro della Difesa racconta le sue scelte sul Vietnam · Oscar 2004'],['Inside Job','chi ha causato la crisi finanziaria del 2008 · Oscar 2011'],['The Great Hack','i nostri dati usati per influenzare il voto']];
 const PRIO=['Notte bianca del centenario','Cineforum','Aula relax a turni','Forum di attualità con ospiti','Orientamento universitario','Olimpiadi interne','Mercatino dei libri usati','Spettacolo teatrale','Incontri con lo psicologo','Lezioni a parti invertite','Volontariato','Diritto di proposta'];
-const TOC=[['Primo piano',[['Catastrofi naturali: siamo noi il problema?','Miriam Breschi, Zoe Samuelli, Gemma Torricelli']]],['Frontiere della scienza',[['La scoperta degli ultimi pianeti','Benedetto Morandi'],['I paradossi: quando la logica si contraddice','Giulia Wnekowicz']]],['Per non dimenticare',[['Joe Barone: un visionario per la Fiorentina','Angelica Agnoloni']]],['La scuola siamo noi',[['Intervista al Preside della nostra scuola','Michelangelo Fatai'],['A cosa serve la filosofia?','rispondono gli alunni di III Liceo'],['Una staffetta per le scuole Marsilio Ficino','Giovanni Meucci']]],['Il dibattito delle idee',[['La guerra in Ucraina e il genocidio del popolo palestinese','Giosuè Bruno Patanè'],['Julius Evola e il mondo della tradizione','Brando Dei'],['L\'emancipazione femminile dal punto di vista spirituale','Angelo Dukha Kaven'],['La costante ricerca di un\'illusoria felicità','Alessandro M. Ferrini'],['Il declino del fine nobile: musica e modernità','Francesco Loliva']]],['Cineforum e consigli di lettura',[['Povere Creature!','Francesca Mariani'],['Julius Evola, «Rivolta contro il mondo moderno»','Brando Dei'],['Yukio Mishima, «Vita in vendita»','Francesca Mariani']]],['Quattro passi nel mistero',[['Il caso P. Diddy','Maria Vittoria Rossi']]],['Saranno famosi',[['Tra passato e presente: la mia storia nella danza','Ginevra Pugliese']]],['Il mio primo giornalino',[['Animali e piante, minerali, il Diavolo delle Tofane e interviste lampo','gli alunni della I media']]],['Un mondo di parole',[['Ed Gein, Katia e la sua rinascita, Fnaf, Rispetto, Caravaggio','autori vari']]]];
+const TOC=[["Primo piano", [["La realtà che non ci tocca", "Giulia Wnekowicz"]]], ["La scuola siamo noi", [["Lettera di benvenuto ai nuovi alunni", "Sofia Castroreale"], ["Violenza a scuola", "Costanza Grotti"], ["Tra il tempo che fugge e il tempo che manca", "Sofia Castroreale"]]], ["Frontiere della scienza", [["Antonino Zichichi: anello di congiunzione tra scienza e fede", "Benedetto Morandi"]]], ["Riflessioni d’autore", [["Paura di Stefan Zweig", "Francesca Mariani"], ["L’ossessione non muore mai: Cime tempestose tra grande schermo e pagine immortali", "Clio Papi"]]], ["Cura dell’anima", [["Cadere per imparare a volare", "Matilde Mugnaini"], ["L’arte di tenere a mente la mente", "Valentina Martinez"], ["Gelosia: segno d’amore o campanello d’allarme?", "Michelle Falsetto e Isabella Giunta"]]], ["Crimini e misteri", [["Il caso dei fratelli Menendez", "Maria Vittoria Rossi e Anna Torricelli"], ["Jeffrey Epstein, il sistema dell’abuso", "Tommaso Masti"]]], ["Il dibattito delle idee", [["“Io ti vedo”: oltre l’apparenza, alla scoperta dell’altro", "Ginevra Pugliese"], ["La propaganda nell’era digitale", "Michelangelo Fatai"], ["La coalizione Epstein: Usa+Israele", "Giosuè Bruno Patanè"]]], ["Vi racconto una storia", [["Compimento", "Angelo Dukha Kaven"]]], ["Speciale Festival 2026", [["Socrate dove sei?", "Clio Papi"]]], ["L’isola che non c’è: la scuola media", [["I misteri di Atlantide", "Maria Simoni"], ["10 animali incredibili che sembrano creature di fantasia", "Ginevra Santomarco"], ["La Terra del Fuoco, una realtà perduta nel tempo", "Gherardo Bindi"], ["Oceania: il continente dell’oceano", "Sophia Spagnolo"], ["Poppy Playtime: lotta per la salvezza", "Brett Altomonte e Paolo Galassi"], ["Verso l’infinito e oltre: il primo uomo sulla Luna", "Rita Morandi"]]]];
+const ISSUES=[{"id": "2025-26-n2", "y": "2025/26", "n": 2, "m": "Maggio 2026", "p": 56, "mb": "8,5", "art": "Paul Gauguin, Le cheval blanc", "h": ["La realtà che non ci tocca", "Paura di Stefan Zweig", "La propaganda nell’era digitale"]}, {"id": "2025-26-n1", "y": "2025/26", "n": 1, "m": "Gennaio 2026", "p": 52, "mb": "8,5", "art": "Leonardo da Vinci, La Gioconda", "h": ["Via il telefono da scuola?", "Carpe diem", "Prof, ma lei da giovane?"]}, {"id": "2024-25-n2", "y": "2024/25", "n": 2, "m": "Maggio 2025", "p": 64, "mb": "10,5", "art": "Berthe Morisot, Al ballo", "h": ["L’ansia e il benessere mentale", "Falsi miti nella scienza", "La fattoria degli animali"]}, {"id": "2024-25-n1", "y": "2024/25", "n": 1, "m": "Gennaio 2025", "p": 64, "mb": "8,6", "art": "Vincent van Gogh, Notte stellata", "h": ["Intervista al Preside", "A cosa serve la filosofia", "La scoperta degli ultimi pianeti"]}, {"id": "2023-24-n1", "y": "2023/24", "n": 1, "m": "", "p": 36, "mb": "4,3", "art": "Caspar David Friedrich, Sul veliero", "h": ["Asimov e la robotica", "La lettura è tutt’altro", "La posta del cuore"]}, {"id": "2022-23-n2", "y": "2022/23", "n": 2, "m": "", "p": 19, "mb": "1,2", "art": "Gustav Klimt, Il bacio", "h": ["Che cos’è l’amicizia", "Intelligenza artificiale", "Il vero volto della paura"]}, {"id": "2022-23-n1", "y": "2022/23", "n": 1, "m": "", "p": 44, "mb": "1,3", "art": "Antonio Canova, Amore e Psiche", "h": ["Classico o scientifico?", "I buchi neri", "Oriana Fallaci"]}, {"id": "2021-22-n1", "y": "2021/22", "n": 1, "m": "", "p": 23, "mb": "2,1", "art": "Frida Kahlo", "h": ["Social network", "Un Nobel tutto italiano", "Essere giovani a Tokyo"]}];
 const RUBRICHE=['Primo piano: fatti e problemi di attualità','Lo sguardo dei giovani','La scuola siamo noi','Curare l\'anima: psicologia, emozioni, crescita','Scuole in rete: «La nostra scuola compie 100 anni»','Frontiere della scienza','Per non dimenticare','Il dibattito delle idee','Riflessioni d\'autore','Crimini e misteri','Film e libri consigliati'];
 const CONTACTS=[
  ['desk','Sportello dei rappresentanti','Problemi, proposte o domande: vieni e ci trovi.','Tutti i giorni all\'intervallo, aula della quinta liceo',''],
@@ -841,6 +863,8 @@ $('prio').innerHTML=PRIO.map(p=>`<li><b>${esc(p)}</b></li>`).join('');
 ['films','prio'].forEach(id=>{const ul=$(id),n=ul.children.length;if(n<=6)return;ul.classList.add('fold');
   const bt=document.createElement('button');bt.type='button';bt.className='more';bt.textContent=`Mostra tutti (${n})`;
   bt.onclick=()=>{const o=ul.classList.toggle('fold');bt.textContent=o?`Mostra tutti (${n})`:'Mostra meno';if(o)ul.closest('.ballot').scrollIntoView({block:'start'})};ul.after(bt)});
+$('arch').innerHTML=ISSUES.map((o,k)=>`<a class="iss" href="kensington-${o.id}.pdf" target="_blank" rel="noopener"><img src="kensington-${o.id}.webp" alt="Copertina: ${esc(o.art)}" width="480" height="680" loading="lazy"><span class="iss-t">${k===0?'<em>Ultimo</em> ':''}Numero ${o.n} · ${o.m||'A.S. '+o.y}</span>${o.m?`<span class="iss-y">A.S. ${o.y}</span>`:''}<span class="iss-h">${o.h.map(esc).join(' · ')}</span><span class="iss-m">${o.p} pagine · ${o.mb} MB</span></a>`).join('');
+$('tocMore').onclick=()=>{$('toc').classList.remove('fold')};
 $('toc').innerHTML=TOC.map(s=>`<div><h3>${esc(s[0])}</h3>${s[1].map(a=>`<p>${esc(a[0])}<br><small>${esc(a[1])}</small></p>`).join('')}</div>`).join('');
 $('rubriche').innerHTML=RUBRICHE.map(r=>`<li>${esc(r)}</li>`).join('');
 const mesi=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
@@ -871,6 +895,7 @@ const IDX=[
  {t:'Bacheca Idee e segnalazioni',k:'Proposte',h:'proposte',x:'foglietto verde rosso firma risposta due settimane'},
  {t:'Diritto di proposta: 30 firme',k:'Proposte',h:'proposte',x:'consiglio istituto 30 giorni regolamento'},
  ...TOC.flatMap(s=>s[1].map(a=>({t:a[0],k:'Giornale · '+s[0],h:'giornale',x:a[1]}))),
+ ...ISSUES.flatMap(o=>o.h.map(t=>({t,k:'Giornale · Numero '+o.n+' · '+(o.m||'A.S. '+o.y),h:'giornale',x:'Nell\'archivio del giornale'}))),
  ...PROG.flatMap(s=>s[2].map(([st,t])=>({t:t.replace(/\*\*/g,''),k:'Programma · '+ST[st][0],h:'programma',x:s[1]})))
 ].map(o=>({...o,s:norm(o.t+' '+(o.x||'')+' '+o.k)}));
 const q=$('q'),res=$('res');
@@ -929,6 +954,6 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|clau
   setInterval(()=>{if(document.visibilityState==='visible')check()},6e5);})();
 }
 </script>
-<script type="module" src="fb.js?v=20261219154451"></script>
+<script type="module" src="fb.js?v=20261219161813"></script>
 </body>
 </html>
