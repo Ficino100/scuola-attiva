@@ -8,7 +8,7 @@ Ogni push su `main` va online in circa un minuto. Il proprietario scrive in ital
 - Tutto gratis: niente servizi a pagamento, niente piani che chiedono la carta.
 - Partecipazione prima di tutto: niente codici, niente passaggi in più per votare.
 - Niente dati personali di studenti o docenti oltre a quelli già pubblicati (nomi degli eletti nel programma).
-- L'unico account amministratore è rappresentanti.ficino@gmail.com.
+- Account proprietario: rappresentanti.ficino@gmail.com. Non vota e non sceglie la classe; dal pannello decide chi gestisce il sito (`config/admins`, email personali dei rappresentanti, che votano come tutti). Passaggio di consegne: il proprietario toglie i vecchi e aggiunge i nuovi.
 
 ## File
 - `index.html`: tutto il sito (HTML, CSS, contenuti e script delle pagine).
@@ -18,8 +18,9 @@ Ogni push su `main` va online in circa un minuto. Il proprietario scrive in ital
   cp <repo>/fb-src.js app.js && npx esbuild app.js --bundle --format=esm --minify --target=es2020 --outfile=<repo>/fb.js
   ```
 - `firestore.rules`: regole del database. Se cambiano, rigenerare `regole.html` (il testo va dentro `<pre id="r">`, con l'HTML escapato) e chiedere al proprietario di ripubblicarle su Firebase (Firestore → Regole → Modifica regole → incolla → Pubblica). Firebase non si tocca da qui.
+- `devices/{id}`: statistiche anonime per il pannello (app installata, notifiche, accesso, classe), una per telefono o computer.
 - `sw.js`: service worker, prima la rete sempre ricontrollata, copia offline solo senza rete.
-- `aggiorna-versione.py`: **lanciarlo prima di ogni commit**. Cambia la versione in `index.html`, `version.json` e `sw.js`: chi ha il sito o l'app aperti si aggiorna da solo appena ci torna.
+- `aggiorna-versione.py`: **lanciarlo prima di ogni commit**. Cambia la versione in `index.html` (anche `fb.js?v=`), `version.json` e `sw.js`: chi ha il sito o l'app aperti si aggiorna da solo appena ci torna.
 - `manifest.webmanifest`, `icon-*.png`, `shot-*.webp`: app installabile e anteprime della finestra di installazione.
 - `og.jpg`: anteprima del link su WhatsApp. `locandina.html` / `locandina.pdf`: locandina con QR code. `qr.svg`: QR del sito.
 - `kensington-*.pdf/.webp`: numeri del giornale «I giardini di Kensington» (due all'anno, uno a quadrimestre).

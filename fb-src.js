@@ -8,7 +8,9 @@ const app=initializeApp({apiKey:"AIzaSyDJuEvPhPR0AIyEWlVcUnq0c1UB1RbBPXw",authDo
 const auth=getAuth(app),db=getFirestore(app);
 // Chiave pubblica per le notifiche (Firebase → Impostazioni progetto → Cloud Messaging → Certificati web push). Vuota = notifiche spente.
 const VAPID='BCxPHk_ombJ5AnSkxgdTewZ9zb8jLKUcGDjXfCl-AKvkSQemIn8Omb1XOQt9DrJ0PUkjGV0HnZEGdm_aav63TG8';
-const ADMINS=['rappresentanti.ficino@gmail.com'];
+// Proprietario: l'account dei rappresentanti. Non vota; sceglie chi gestisce il sito (config/admins).
+const OWNER='rappresentanti.ficino@gmail.com';
+const OWNMSG='Con l\'account dei rappresentanti non si vota e non si firma: per farlo entra con il tuo account personale.';
 const CLS=[['1M','1ª media'],['2M','2ª media'],['3M','3ª media'],['1L','1ª liceo'],['2L','2ª liceo'],['3L','3ª liceo'],['4L','4ª liceo'],['5L','5ª liceo']];
 const LBL=Object.fromEntries(CLS);
 const ALL=CLS.map(c=>c[0]),LICEO=['1L','2L','3L','4L','5L'],MEDIE=['1M','2M','3M'];
@@ -44,7 +46,7 @@ const link=(k,id,page)=>location.origin+location.pathname+`?${k}=${id}#${page}`;
 // Clic su un link alla stessa pagina con ?p= o ?pr=: niente ricarica, si scorre all'elemento.
 document.addEventListener('click',e=>{const a=e.target.closest('a[href*="?p="],a[href*="?pr="]');if(!a||e.ctrlKey||e.metaKey)return;const u=new URL(a.href);if(u.pathname!==location.pathname)return;e.preventDefault();history.pushState(null,'',u.search+u.hash);dispatchEvent(new HashChangeEvent('hashchange'));want.delete('p');want.delete('pr');u.searchParams.forEach((v,k)=>want.set(k,v));jumped=false;jump()});
 
-let user=null,cls=null,admin=false;
+let user=null,cls=null,admin=false,owner=false,admins=[];
 let polls=[],votes={},props=[],signs={};const subs={};
 let pFilter='tutte',pSort='firme';
 const want=new URLSearchParams(location.search);let jumped=false,authed=false;
@@ -59,23 +61,25 @@ async function login(){
 getRedirectResult(auth).catch(()=>{});
 
 onAuthStateChanged(auth,async u=>{
-  user=u;cls=null;admin=!!(u&&u.emailVerified&&ADMINS.includes(u.email));
-  if(u){try{const s=await getDoc(doc(db,'users',u.uid));cls=s.exists()?s.data().cls:null}catch(e){console.warn(e)}
+  user=u;cls=null;owner=!!(u&&u.emailVerified&&(u.email||'').toLowerCase()===OWNER);admin=owner;admins=[];
+  if(u){try{const a=await getDoc(doc(db,'config','admins'));admins=a.exists()?(a.data().emails||[]):[];if(!owner)admin=!!(u.emailVerified&&admins.includes((u.email||'').toLowerCase()))}catch(e){console.warn(e)}}
+  if(u&&owner)deleteDoc(doc(db,'users',u.uid)).catch(()=>{});
+  if(u&&!owner){try{const s=await getDoc(doc(db,'users',u.uid));cls=s.exists()?s.data().cls:null}catch(e){console.warn(e)}
     if(!cls)openCls()}
-  authed=true;acct();all();$('adminBox').hidden=!admin;if(admin)stats();
+  authed=true;acct();all();$('adminBox').hidden=!admin;if(admin)stats();adminsUI();
 });
 const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.2z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.8-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
 function acct(){setup();
   const b=$('lBtn').querySelector('span');
   if(!user){b.textContent='Accedi';$('acct').innerHTML=`<p class="h5">Accedi con Google</p><p class="meta" style="margin-top:8px">Serve per votare e firmare le proposte, una volta a testa. Basta il tuo account Google personale: sul sito non compaiono né il tuo nome né la tua email.</p><button class="gbtn on" data-login>${G}Accedi con Google</button>`;return}
   b.textContent=(user.displayName||'Account').split(' ')[0];
-  $('acct').innerHTML=`<p class="h5">Ciao ${esc((user.displayName||'').split(' ')[0])}!</p><p class="meta" style="margin-top:8px">${cls?`Classe: <b>${LBL[cls]}</b>. Per correggerla scrivi ai rappresentanti.`:`<button class="lnk" data-pickcls>Scegli la tua classe</button> per poter votare e firmare.`}${admin?'<br><b>Account dei rappresentanti:</b> il pannello di gestione è in fondo alla pagina Votazioni.':''}</p><button class="gbtn on" id="logout">Esci</button>`;
+  $('acct').innerHTML=`<p class="h5">Ciao ${esc((user.displayName||'').split(' ')[0])}!</p><p class="meta" style="margin-top:8px">${owner?'Questo è l\'account dei rappresentanti: serve a gestire il sito e a scegliere chi lo gestisce. Per votare e firmare entra con il tuo account personale.':cls?`Classe: <b>${LBL[cls]}</b>. Per correggerla scrivi ai rappresentanti.`:`<button class="lnk" data-pickcls>Scegli la tua classe</button> per poter votare e firmare.`}${admin?'<br><b>Gestisci il sito:</b> il pannello è in fondo alla pagina Votazioni.':''}</p><button class="gbtn on" id="logout">Esci</button>`;
   $('logout').onclick=()=>signOut(auth);
 }
 
 /* ---------- classe ---------- */
 let pick=null;
-function openCls(){const d=$('clsDlg');pick=null;$('clsGo').disabled=true;$('clsGo').textContent='Conferma';
+function openCls(){if(owner)return toast(OWNMSG);const d=$('clsDlg');pick=null;$('clsGo').disabled=true;$('clsGo').textContent='Conferma';
   $('clsGrid').innerHTML=CLS.map(([k,l])=>`<button type="button" class="chip" data-c="${k}">${l}</button>`).join('');
   if(!d.open)d.showModal()}
 $('clsGrid').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;pick=b.dataset.c;[...$('clsGrid').children].forEach(x=>x.classList.toggle('sel',x===b));$('clsGo').disabled=false;$('clsGo').textContent='Confermo: '+LBL[pick]};
@@ -102,30 +106,49 @@ notifInit();
 
 /* ---------- pronto in un minuto: i passi che mancano, uno alla volta ---------- */
 function notifState(){const supported=!!VAPID&&(notifOK||(ios&&!standalone));const on=notifOK&&'Notification' in window&&Notification.permission==='granted'&&!!localStorage.getItem('notif');return{supported,on}}
-function setup(){const box=$('setup');if(!box||!authed)return;
+function setup(){const box=$('setup');if(!box||!authed)return;ping();if(owner){box.hidden=true;return}
   const n=notifState(),steps=[
     {done:!!user,t:'Accedi con Google',d:'Serve per votare e firmare, una volta a testa.',b:'Accedi',a:'data-login'},
     {done:!!cls,t:'Scegli la tua classe',d:'Così vedi le votazioni che ti riguardano.',b:'Scegli',a:'data-pickcls'},
     ...(n.supported?[{done:n.on,t:'Attiva le notifiche',d:'Un avviso solo quando si apre una votazione.',b:'Attiva',a:'data-notif'}]:[]),
     ...(SAD.mobile?[{done:standalone,t:"Installa l'app",d:'La apri con un tocco dalla schermata Home.',b:'Installa',a:'data-install'}]:[])];
   const k=steps.filter(x=>x.done).length,next=steps.findIndex(x=>!x.done),no=+localStorage.getItem('setupNo')||0;
-  if(next<0||localStorage.getItem('ospite')||Date.now()-no<12096e5){box.hidden=true;return}
+  if(next<0||Date.now()-no<12096e5){box.hidden=true;return}
   box.hidden=false;
   box.innerHTML=`<div class="sh"><p><b>Pronto in un minuto</b><span>${k} di ${steps.length} fatti</span></p><button class="x" data-setupno aria-label="Nascondi">×</button></div>
-  <ol>${steps.map((x,i)=>`<li class="${x.done?'ok':i===next?'now':''}"><i>${x.done?'✓':i+1}</i><p><b>${x.t}</b>${i===next?`<span>${x.d}</span>`:''}</p>${i===next?`<button class="btn sm" ${x.a}>${x.b}</button>`:''}</li>`).join('')}</ol>${user?'':'<p class="guest">Sei un docente o un ospite? Il sito si legge anche senza accesso. <button class="lnk" data-guest>Guardo e basta</button></p>'}`}
+  <ol>${steps.map((x,i)=>`<li class="${x.done?'ok':i===next?'now':''}"><i>${x.done?'✓':i+1}</i><p><b>${x.t}</b>${i===next?`<span>${x.d}</span>`:''}</p>${i===next?`<button class="btn sm" ${x.a}>${x.b}</button>`:''}</li>`).join('')}</ol>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-install]'))SAD.install&&SAD.install();
-  if(e.target.closest('[data-guest]')){localStorage.setItem('ospite','1');$('setup').hidden=true;toast('Buona visita! Il sito è tutto da leggere, senza accesso.');return}
   if(e.target.closest('[data-setupno]')){localStorage.setItem('setupNo',Date.now());$('setup').hidden=true}});
 addEventListener('appinstalled',()=>setTimeout(setup,500));
 
+/* ---------- statistiche anonime: un documento per telefono o computer, senza nomi né email ---------- */
+function ping(){if(owner)return;try{let id=localStorage.getItem('dev');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('dev',id)}
+  const d={app:standalone,notif:notifState().on,in:!!user,cls:cls||null},k=JSON.stringify(d);
+  if(k===localStorage.getItem('devK')&&Date.now()-(+localStorage.getItem('devT')||0)<6048e5)return;
+  setDoc(doc(db,'devices',id),{...d,at:serverTimestamp()}).then(()=>{localStorage.setItem('devK',k);localStorage.setItem('devT',Date.now())}).catch(()=>{})}catch(e){}}
+
+/* ---------- pannello: chi gestisce il sito (lo cambia solo l'account dei rappresentanti) ---------- */
+function adminsUI(){const box=$('admins');if(!box)return;box.hidden=!owner;if(!owner)return;
+  box.innerHTML=`<p class="h5">Chi gestisce il sito</p><p class="meta" style="margin-top:6px">Aggiungi l'email Google <b>personale</b> di ogni rappresentante: con quella vota come tutti e in più vede questo pannello. Solo questo account può cambiare l'elenco.</p>
+  <ul class="adl">${admins.length?admins.map(m=>`<li><span>${esc(m)}</span><button class="lnk" data-unadm="${esc(m)}">Togli</button></li>`).join(''):'<li class="meta">Per ora nessuno: gestisce solo questo account.</li>'}</ul>
+  <form id="admForm" class="adf"><input type="email" name="m" required placeholder="nome.cognome@gmail.com" aria-label="Email da autorizzare"><button class="btn sm">Aggiungi</button></form>`}
+async function saveAdmins(list){try{await setDoc(doc(db,'config','admins'),{emails:list});admins=list;adminsUI();return true}catch(e){fail(e);return false}}
+document.addEventListener('submit',async e=>{if(e.target.id!=='admForm')return;e.preventDefault();const m=e.target.m.value.trim().toLowerCase();
+  if(m===OWNER||admins.includes(m))return toast('Questa email è già tra chi gestisce il sito.');
+  if(await saveAdmins([...admins,m]))toast('Fatto! Ora '+m+' vede il pannello.')});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-unadm]');if(!b)return;const m=b.dataset.unadm;
+  if(await ask('Togliere '+m+'?','Non vedrà più il pannello di gestione. Potrà comunque votare e firmare come tutti.','Togli',true))saveAdmins(admins.filter(x=>x!==m))});
+
 /* ---------- pannello: quanti si sono iscritti, classe per classe ---------- */
 async function stats(){const box=$('stats');if(!box)return;box.innerHTML='<p class="meta">Conto gli iscritti…</p>';
-  try{const s=await getDocs(collection(db,'users'));const n={};s.forEach(d=>{const c=d.data().cls;n[c]=(n[c]||0)+1});
-    const tot=s.size,sz=Object.values(SIZE).reduce((a,b)=>a+b,0);
+  try{const [s,dv]=await Promise.all([getDocs(collection(db,'users')),getDocs(collection(db,'devices')).catch(()=>null)]);const n={};s.forEach(d=>{const c=d.data().cls;n[c]=(n[c]||0)+1});
+    const tot=s.size,sz=Object.values(SIZE).reduce((a,b)=>a+b,0);let dev={t:0,app:0,notif:0};
+    if(dv)dv.forEach(d=>{const x=d.data();dev.t++;if(x.app)dev.app++;if(x.notif)dev.notif++});
     box.innerHTML=`<div class="sh"><p class="h5">Iscritti: ${tot}${sz?` su ${sz} (${Math.round(tot*100/sz)}%)`:''}</p><button class="btn sm ghost" data-stats>Aggiorna</button></div>
+    ${dv?`<div class="tiles"><div><b>${dev.t}</b><span>telefoni e computer</span></div><div><b>${dev.app}</b><span>con l'app installata</span></div><div><b>${dev.notif}</b><span>con le notifiche attive</span></div></div>`:''}
     <ul class="stl">${CLS.map(([c,l])=>{const k=n[c]||0,z=SIZE[c],pc=z?Math.min(100,Math.round(k*100/z)):null;
       return `<li><span>${l}</span><span class="pb"><i style="width:${pc??Math.min(100,k*4)}%"></i></span><b>${k}${z?` su ${z}`:''}</b></li>`}).join('')}</ul>
-    <p class="meta" style="margin-top:12px">${sz?'Chi manca all\'appello: chiedete ai rappresentanti di classe di girare di nuovo il link.':'Quando sapete quanti studenti ci sono in ogni classe, si vede anche chi manca, in percentuale.'} Si contano gli account che hanno scelto la classe.</p>`}
+    <p class="meta" style="margin-top:12px">${sz?'Chi manca all\'appello: chiedete ai rappresentanti di classe di girare di nuovo il link.':'Quando sapete quanti studenti ci sono in ogni classe, si vede anche chi manca, in percentuale.'} Gli iscritti sono gli account che hanno scelto la classe. Telefoni, app e notifiche sono una stima: una persona può usare più dispositivi.</p>`}
   catch(e){box.innerHTML='<p class="meta">Non riesco a contare gli iscritti adesso. Riprova tra poco.</p>';console.warn(e)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-stats]'))stats()});
 $('clsGo').onclick=async()=>{if(!pick||!user)return;$('clsGo').disabled=true;
@@ -206,6 +229,7 @@ function renderPolls(){
     let body='';
     if(open&&!mine){
       if(!user)body=`<ul class="opts one">${p.options.map(o=>`<li>${esc(o)}</li>`).join('')}</ul><button class="btn" data-login>Accedi per votare</button>`;
+      else if(owner)body=`<p class="meta">${OWNMSG}</p>`;
       else if(!cls)body=`<button class="btn" data-pickcls>Scegli la tua classe per votare</button>`;
       else if(!allowed)body=`<p class="meta">Questa votazione è riservata a ${who(p.classes)}. Tu sei in ${LBL[cls]}.</p>`;
       else body=`<form class="vform" data-p="${p.id}">${multi?`<p class="meta"><b>Puoi scegliere fino a ${p.max} opzioni.</b></p>`:''}${p.options.map((o,i)=>`<label class="vopt"><input type="${multi?'checkbox':'radio'}" name="o" value="${i}"${multi?'':' required'}><span>${esc(o)}</span></label>`).join('')}<button class="btn" type="submit">Vota</button><p class="meta">Il voto non si può cambiare. Sul sito nessuno vede cosa hai votato.</p></form>`}
@@ -298,7 +322,7 @@ function renderProps(){
   const box=$('props');if(!box)return;
   const pc=$('propCount');if(pc)pc.textContent=props.length;
   $('propForm').hidden=!(user&&cls);$('propLogin').hidden=!!(user&&cls);
-  $('propLogin').innerHTML=user?`<button class="btn" data-pickcls>Scegli la tua classe per scrivere una proposta</button>`:`<button class="btn" data-login>Accedi per scrivere o firmare</button>`;
+  $('propLogin').innerHTML=owner?`<p class="meta">${OWNMSG}</p>`:user?`<button class="btn" data-pickcls>Scegli la tua classe per scrivere una proposta</button>`:`<button class="btn" data-login>Accedi per scrivere o firmare</button>`;
   const tools=$('propTools');
   if(!props.length){tools.hidden=true;box.innerHTML='<p class="meta center">Ancora nessuna proposta online. La prima può essere la tua.</p>';return}
   const li=p=>(signs[p.id]||[]).filter(s=>LICEO.includes(s.cls)).length;
@@ -313,7 +337,7 @@ function renderProps(){
     <div><span class="bl"><b>Firme del liceo</b><span>${l} su ${FIRME}</span></span><span class="bt"><i style="width:${Math.min(100,l*100/FIRME)}%"></i></span>${l<FIRME&&p.st==='firme'?`<p class="meta" style="margin-top:6px">${FIRME-l===1?'Manca una firma':`Mancano ${FIRME-l} firme`}${ss.length>l?` · più ${ss.length-l} dalle medie`:''}.</p>`:(ss.length>l?`<p class="meta" style="margin-top:6px">Più ${ss.length-l} ${ss.length-l===1?'firma':'firme'} dalle medie.</p>`:'')}</div>
     ${p.r?`<div class="answer"><p class="lbl">Risposta${p.rat?' · '+day(p.rat):''}</p><p>${esc(p.r)}</p></div>`:''}
     ${pl?`<a class="btn v" href="${link('p',pl.id,'votazioni')}">Vai alla votazione</a>`:''}
-    ${mine?'<p class="voted">Hai firmato ✓</p>':(p.st==='firme'?(user&&cls?`<button class="btn" data-sign="${p.id}">Firma</button>`:(user?'<button class="btn" data-pickcls>Scegli la classe per firmare</button>':'<button class="btn" data-login>Accedi per firmare</button>')):'')}
+    ${mine?'<p class="voted">Hai firmato ✓</p>':(p.st==='firme'?(user&&cls?`<button class="btn" data-sign="${p.id}">Firma</button>`:(owner?'':user?'<button class="btn" data-pickcls>Scegli la classe per firmare</button>':'<button class="btn" data-login>Accedi per firmare</button>')):'')}
     ${admin?`<div class="adm"><select data-st="${p.id}" aria-label="Stato della proposta">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${p.st===k?' selected':''}>${v[0]}</option>`).join('')}</select>${p.st!=='voto'?`<button class="btn sm" data-tovote="${p.id}">Mettila ai voti</button>`:''}<button class="btn sm ghost" data-ansedit="${p.id}">${p.r?'Modifica la risposta':'Scrivi la risposta'}</button><button class="btn sm red" data-delp="${p.id}">Elimina</button></div><form class="ans form" data-ans="${p.id}" hidden><label>Risposta pubblica (del Consiglio o vostra)<textarea name="r" rows="3" maxlength="1500">${esc(p.r||'')}</textarea></label><button class="btn sm" type="submit">Pubblica la risposta</button></form>`:''}</div>`}).join('')||'<p class="meta center">Nessuna proposta in questo stato.</p>';
 }
 document.addEventListener('submit',async e=>{const f=e.target.closest('form.ans');if(!f||!admin)return;e.preventDefault();const r=f.r.value.trim();

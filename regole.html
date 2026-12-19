@@ -5,14 +5,19 @@
 <button id="b">Copia le regole</button>
 <pre id="r">rules_version = &#x27;2&#x27;;
 // Regole di sicurezza del sito Scuola Attiva e Democratica.
-// Chi gestisce: le email in admins(). Ogni studente: un voto per votazione, una firma per proposta.
+// Proprietario: l&#x27;account dei rappresentanti. Non vota: decide chi gestisce il sito (config/admins).
+// Chi gestisce: i rappresentanti con il proprio account, che votano come tutti gli altri studenti.
+// Ogni studente: un voto per votazione, una firma per proposta.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() &amp;&amp; request.auth.token.get(&#x27;email_verified&#x27;, false) == true; }
+    function owner() { return verified() &amp;&amp; request.auth.token.get(&#x27;email&#x27;, &#x27;&#x27;) == &#x27;rappresentanti.ficino@gmail.com&#x27;; }
     function admin() {
-      return signedIn() &amp;&amp; request.auth.token.email_verified == true
-        &amp;&amp; request.auth.token.email in [&#x27;rappresentanti.ficino@gmail.com&#x27;];
+      return owner() || (verified()
+        &amp;&amp; exists(/databases/$(database)/documents/config/admins)
+        &amp;&amp; request.auth.token.get(&#x27;email&#x27;, &#x27;&#x27;) in get(/databases/$(database)/documents/config/admins).data.emails);
     }
     function classes() { return [&#x27;1M&#x27;,&#x27;2M&#x27;,&#x27;3M&#x27;,&#x27;1L&#x27;,&#x27;2L&#x27;,&#x27;3L&#x27;,&#x27;4L&#x27;,&#x27;5L&#x27;]; }
     function voteOk(p, d) {
@@ -31,7 +36,7 @@ service cloud.firestore {
     // per correggerla bisogna chiedere ai rappresentanti.
     match /users/{uid} {
       allow read: if signedIn() &amp;&amp; (request.auth.uid == uid || admin());
-      allow create: if signedIn() &amp;&amp; request.auth.uid == uid
+      allow create: if signedIn() &amp;&amp; request.auth.uid == uid &amp;&amp; !owner()
         &amp;&amp; request.resource.data.keys().hasOnly([&#x27;cls&#x27;,&#x27;at&#x27;])
         &amp;&amp; request.resource.data.cls in classes();
       allow update, delete: if admin();
@@ -50,6 +55,23 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if admin();
       }
+    }
+
+    // Chi gestisce il sito: lo legge chi ha fatto l&#x27;accesso, lo cambia solo il proprietario.
+    match /config/admins {
+      allow read: if signedIn();
+      allow write: if owner() &amp;&amp; request.resource.data.keys().hasOnly([&#x27;emails&#x27;])
+        &amp;&amp; request.resource.data.emails is list &amp;&amp; request.resource.data.emails.size() &lt;= 10;
+    }
+
+    // Statistiche anonime per il pannello: un documento per telefono o computer, senza nomi né email.
+    match /devices/{d} {
+      allow create, update: if request.resource.data.keys().hasOnly([&#x27;app&#x27;,&#x27;notif&#x27;,&#x27;in&#x27;,&#x27;cls&#x27;,&#x27;at&#x27;])
+        &amp;&amp; request.resource.data.app is bool &amp;&amp; request.resource.data.notif is bool &amp;&amp; request.resource.data.in is bool
+        &amp;&amp; (request.resource.data.cls == null || request.resource.data.cls in classes())
+        &amp;&amp; request.resource.data.at == request.time;
+      allow read: if admin();
+      allow delete: if false;
     }
 
     // Proposte: chiunque abbia fatto l&#x27;accesso ne scrive una; lo stato lo cambia chi gestisce.
