@@ -2,7 +2,7 @@
 import {initializeApp} from 'firebase/app';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'firebase/auth';
 import {getMessaging,getToken,deleteToken,isSupported} from 'firebase/messaging';
-import {getFirestore,collection,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,serverTimestamp,Timestamp} from 'firebase/firestore';
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,serverTimestamp,Timestamp} from 'firebase/firestore';
 
 const app=initializeApp({apiKey:"AIzaSyDJuEvPhPR0AIyEWlVcUnq0c1UB1RbBPXw",authDomain:"scuola-attiva-e-democratica.firebaseapp.com",projectId:"scuola-attiva-e-democratica",storageBucket:"scuola-attiva-e-democratica.firebasestorage.app",messagingSenderId:"904652752037",appId:"1:904652752037:web:ce35a74c5e8f64b49ff94c"});
 const auth=getAuth(app),db=getFirestore(app);
@@ -47,7 +47,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href*="?p="],a
 let user=null,cls=null,admin=false;
 let polls=[],votes={},props=[],signs={};const subs={};
 let pFilter='tutte',pSort='firme';
-const want=new URLSearchParams(location.search);let jumped=false;
+const want=new URLSearchParams(location.search);let jumped=false,authed=false;
 
 /* ---------- accesso ---------- */
 async function login(){
@@ -62,10 +62,10 @@ onAuthStateChanged(auth,async u=>{
   user=u;cls=null;admin=!!(u&&u.emailVerified&&ADMINS.includes(u.email));
   if(u){try{const s=await getDoc(doc(db,'users',u.uid));cls=s.exists()?s.data().cls:null}catch(e){console.warn(e)}
     if(!cls)openCls()}
-  acct();all();$('adminBox').hidden=!admin;
+  authed=true;acct();all();$('adminBox').hidden=!admin;if(admin)stats();
 });
 const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.2z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.8-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
-function acct(){
+function acct(){setup();
   const b=$('lBtn').querySelector('span');
   if(!user){b.textContent='Accedi';$('acct').innerHTML=`<p class="h5">Accedi con Google</p><p class="meta" style="margin-top:8px">Serve per votare e firmare le proposte, una volta a testa. Basta il tuo account Google personale: sul sito non compaiono né il tuo nome né la tua email.</p><button class="gbtn on" data-login>${G}Accedi con Google</button>`;return}
   b.textContent=(user.displayName||'Account').split(' ')[0];
@@ -90,7 +90,7 @@ async function saveToken(quiet){try{const reg=await navigator.serviceWorker.read
 async function notifOn(){if(!notifOK){if(ios&&!standalone)return toast('Su iPhone le notifiche funzionano dall\'app: prima installala (Condividi → Aggiungi alla schermata Home).');return toast('Questo browser non supporta le notifiche. Prova con Chrome.')}
   const p=await Notification.requestPermission();if(p!=='granted'){notifUI();return toast('Notifiche non attivate. Puoi cambiarle dalle impostazioni del browser.')}
   if(await saveToken())toast('Fatto! Ti avvisiamo quando si apre una votazione.');notifUI()}
-function notifUI(){const box=$('notifBox');if(!box)return;const on=notifOK&&Notification.permission==='granted'&&localStorage.getItem('notif'),blocked=notifOK&&Notification.permission==='denied';
+function notifUI(){setup();const box=$('notifBox');if(!box)return;const on=notifOK&&Notification.permission==='granted'&&localStorage.getItem('notif'),blocked=notifOK&&Notification.permission==='denied';
   const show=!!VAPID&&(notifOK||(ios&&!standalone));box.hidden=!show;if(!show)return;
   box.innerHTML=on?`<span class="nb on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><p><b>Notifiche attive</b>Ti avvisiamo quando si apre una votazione.</p><button class="lnk" data-notifoff>Disattiva</button>`
    :blocked?`<span class="nb off"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><p><b>Notifiche bloccate</b>Per riattivarle: lucchetto accanto all'indirizzo → Notifiche → Consenti.</p>`
@@ -99,8 +99,37 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-notif]'))notifO
 async function notifOff(){if(!await ask('Disattivare le notifiche?','Non riceverai più gli avvisi delle votazioni su questo telefono. Puoi riattivarle quando vuoi.','Disattiva'))return;
   try{await deleteToken(getMessaging(app))}catch(e){}localStorage.removeItem('notif');notifUI();toast('Notifiche disattivate.')}
 notifInit();
+
+/* ---------- pronto in un minuto: i passi che mancano, uno alla volta ---------- */
+function notifState(){const supported=!!VAPID&&(notifOK||(ios&&!standalone));const on=notifOK&&'Notification' in window&&Notification.permission==='granted'&&!!localStorage.getItem('notif');return{supported,on}}
+function setup(){const box=$('setup');if(!box||!authed)return;
+  const n=notifState(),steps=[
+    {done:!!user,t:'Accedi con Google',d:'Serve per votare e firmare, una volta a testa.',b:'Accedi',a:'data-login'},
+    {done:!!cls,t:'Scegli la tua classe',d:'Così vedi le votazioni che ti riguardano.',b:'Scegli',a:'data-pickcls'},
+    ...(n.supported?[{done:n.on,t:'Attiva le notifiche',d:'Un avviso solo quando si apre una votazione.',b:'Attiva',a:'data-notif'}]:[]),
+    ...(SAD.mobile?[{done:standalone,t:"Installa l'app",d:'La apri con un tocco dalla schermata Home.',b:'Installa',a:'data-install'}]:[])];
+  const k=steps.filter(x=>x.done).length,next=steps.findIndex(x=>!x.done),no=+localStorage.getItem('setupNo')||0;
+  if(next<0||localStorage.getItem('ospite')||Date.now()-no<12096e5){box.hidden=true;return}
+  box.hidden=false;
+  box.innerHTML=`<div class="sh"><p><b>Pronto in un minuto</b><span>${k} di ${steps.length} fatti</span></p><button class="x" data-setupno aria-label="Nascondi">×</button></div>
+  <ol>${steps.map((x,i)=>`<li class="${x.done?'ok':i===next?'now':''}"><i>${x.done?'✓':i+1}</i><p><b>${x.t}</b>${i===next?`<span>${x.d}</span>`:''}</p>${i===next?`<button class="btn sm" ${x.a}>${x.b}</button>`:''}</li>`).join('')}</ol>${user?'':'<p class="guest">Sei un docente o un ospite? Il sito si legge anche senza accesso. <button class="lnk" data-guest>Guardo e basta</button></p>'}`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-install]'))SAD.install&&SAD.install();
+  if(e.target.closest('[data-guest]')){localStorage.setItem('ospite','1');$('setup').hidden=true;toast('Buona visita! Il sito è tutto da leggere, senza accesso.');return}
+  if(e.target.closest('[data-setupno]')){localStorage.setItem('setupNo',Date.now());$('setup').hidden=true}});
+addEventListener('appinstalled',()=>setTimeout(setup,500));
+
+/* ---------- pannello: quanti si sono iscritti, classe per classe ---------- */
+async function stats(){const box=$('stats');if(!box)return;box.innerHTML='<p class="meta">Conto gli iscritti…</p>';
+  try{const s=await getDocs(collection(db,'users'));const n={};s.forEach(d=>{const c=d.data().cls;n[c]=(n[c]||0)+1});
+    const tot=s.size,sz=Object.values(SIZE).reduce((a,b)=>a+b,0);
+    box.innerHTML=`<div class="sh"><p class="h5">Iscritti: ${tot}${sz?` su ${sz} (${Math.round(tot*100/sz)}%)`:''}</p><button class="btn sm ghost" data-stats>Aggiorna</button></div>
+    <ul class="stl">${CLS.map(([c,l])=>{const k=n[c]||0,z=SIZE[c],pc=z?Math.min(100,Math.round(k*100/z)):null;
+      return `<li><span>${l}</span><span class="pb"><i style="width:${pc??Math.min(100,k*4)}%"></i></span><b>${k}${z?` su ${z}`:''}</b></li>`}).join('')}</ul>
+    <p class="meta" style="margin-top:12px">${sz?'Chi manca all\'appello: chiedete ai rappresentanti di classe di girare di nuovo il link.':'Quando sapete quanti studenti ci sono in ogni classe, si vede anche chi manca, in percentuale.'} Si contano gli account che hanno scelto la classe.</p>`}
+  catch(e){box.innerHTML='<p class="meta">Non riesco a contare gli iscritti adesso. Riprova tra poco.</p>';console.warn(e)}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-stats]'))stats()});
 $('clsGo').onclick=async()=>{if(!pick||!user)return;$('clsGo').disabled=true;
-  try{await setDoc(doc(db,'users',user.uid),{cls:pick,at:serverTimestamp()});cls=pick;$('clsDlg').close();toast('Fatto! Ora puoi votare e firmare.');acct();all();if(localStorage.getItem('notif')&&notifOK&&Notification.permission==='granted')saveToken(true)}catch(e){fail(e);$('clsGo').disabled=false}};
+  try{await setDoc(doc(db,'users',user.uid),{cls:pick,at:serverTimestamp()});cls=pick;$('clsDlg').close();setup();toast('Fatto! Ora puoi votare e firmare.');acct();all();if(localStorage.getItem('notif')&&notifOK&&Notification.permission==='granted')saveToken(true)}catch(e){fail(e);$('clsGo').disabled=false}};
 
 /* ---------- dati in tempo reale ---------- */
 onSnapshot(query(collection(db,'polls'),orderBy('created','desc')),s=>{

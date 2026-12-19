@@ -17,7 +17,7 @@
 <meta property="og:locale" content="it_IT">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://scuola-attiva-e-democratica.github.io/">
-<meta name="sad-version" content="20261219000827">
+<meta name="sad-version" content="20261219103925">
 <meta name="description" content="Lo spazio digitale degli studenti del Marsilio Ficino di Figline e Incisa Valdarno: votazioni, proposte, giornale, eventi e il programma dei rappresentanti.">
 <meta name="theme-color" content="#0066CC">
 <link rel="manifest" href="manifest.webmanifest">
@@ -266,6 +266,26 @@ footer .fine{max-width:1240px;margin:32px auto 0;padding-top:20px;border-top:1px
 .relax b{display:block;font:700 15px Montserrat,sans-serif;color:var(--blue)}
 @media(max-width:600px){.relax{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gbtn.on{opacity:1;cursor:pointer}.gbtn.on:hover{border-color:var(--blue)}
+.setup{max-width:720px;margin:0 auto 56px;padding:18px 20px;border-radius:18px;background:var(--alt);border:1px solid var(--line)}
+.setup .sh,#stats .sh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.setup .sh p b{display:block;font:700 18px Montserrat,sans-serif}
+.setup .sh p span{font-size:14px;color:var(--mute)}
+.setup .x{background:none;border:0;font-size:26px;line-height:1;color:var(--mute);cursor:pointer;padding:4px 8px;border-radius:8px}
+.setup ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.setup li{display:flex;align-items:center;gap:12px;opacity:.6}
+.setup li.now,.setup li.ok{opacity:1}
+.setup li i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px Montserrat,sans-serif;font-style:normal;background:#e8f1fc;color:var(--blue)}
+.setup li.ok i{background:#e3f6ea;color:#1f9d55}
+.setup li.ok b{text-decoration:line-through;text-decoration-color:var(--mute);font-weight:600}
+.setup li p{flex:1;margin:0;font-size:15px}
+.setup li p b{display:block}
+.setup li p span{font-size:14px;color:var(--mute)}
+.setup li .btn{flex:none}
+.setup .guest{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.stl{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.stl li{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;font-size:15px}
+.stl .pb{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.stl .pb i{display:block;height:100%;background:var(--blue);border-radius:99px}
 .lnk{background:none;border:0;color:var(--link);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
 .st-closed{background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute)}
 .opts.one{grid-template-columns:minmax(0,1fr)}
@@ -404,6 +424,7 @@ h1,h2,h3,h4,.h5,.sub,.lead,q,cite{text-wrap:balance}p,li{text-wrap:pretty}
   </div>
   <div class="band">
     <div class="wrap">
+      <div class="setup" id="setup" hidden></div>
       <div class="center"><h2>Cosa puoi fare qui</h2></div>
       <div class="grid g3" id="feats" style="margin-top:48px"></div>
     </div>
@@ -466,6 +487,7 @@ h1,h2,h3,h4,.h5,.sub,.lead,q,cite{text-wrap:balance}p,li{text-wrap:pretty}
   <div class="band alt" id="adminBox" hidden>
     <div class="wrap">
       <div class="center"><h2>Pannello dei rappresentanti</h2><p class="lead">Lo vedete solo voi, con l'account dei rappresentanti. Chiudere, riaprire ed eliminare si fa dai pulsanti sotto ogni votazione e proposta.</p><p style="margin-top:16px"><a class="btn sm v" href="locandina.html" target="_blank" rel="noopener">Locandina con QR code da stampare</a></p></div>
+      <div class="paper" id="stats" style="margin-top:32px;max-width:720px;margin-inline:auto"></div>
       <form class="paper form" id="newPoll" style="margin-top:32px;max-width:720px;margin-inline:auto">
         <p class="h5">Apri una nuova votazione</p>
         <div class="qk"><span class="meta">Parti da un modello:</span><button type="button" class="chip" data-tpl="sino">Sì o no</button><button type="button" class="chip" data-tpl="film">Cineforum</button><button type="button" class="chip" data-tpl="prio">Priorità del programma</button></div>
@@ -884,7 +906,7 @@ window.addEventListener('appinstalled',()=>{sh.hidden=true;ib.hidden=true});
 ib.addEventListener('click',install);$('instGo').addEventListener('click',install);
 $('instNo').addEventListener('click',()=>{sh.hidden=true;localStorage.setItem('instNo',Date.now())});
 setTimeout(()=>offerInstall(false),25000);
-window.SAD={FILMS,PRIO,offerInstall};
+window.SAD={FILMS,PRIO,offerInstall,install,mobile};
 const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('.top').offsetHeight+'px');setHH();addEventListener('resize',setHH);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 // Aggiornamenti senza ritardi: quando si torna sul sito o sull'app, se nel frattempo è uscita una versione nuova la pagina si ricarica da sola.
