@@ -73,7 +73,7 @@ function acct(){setup();
   const b=$('lBtn').querySelector('span');
   if(!user){b.textContent='Accedi';$('acct').innerHTML=`<p class="h5">Accedi con Google</p><p class="meta" style="margin-top:8px">Serve per votare e firmare le proposte, una volta a testa. Basta il tuo account Google personale: sul sito non compaiono né il tuo nome né la tua email.</p><button class="gbtn on" data-login>${G}Accedi con Google</button>`;return}
   b.textContent=(user.displayName||'Account').split(' ')[0];
-  $('acct').innerHTML=`<p class="h5">Ciao ${esc((user.displayName||'').split(' ')[0])}!</p><p class="meta" style="margin-top:8px">${owner?'Questo è l\'account dei rappresentanti: serve a gestire il sito e a scegliere chi lo gestisce. Per votare e firmare entra con il tuo account personale.':cls?`Classe: <b>${LBL[cls]}</b>. Per correggerla scrivi ai rappresentanti.`:`<button class="lnk" data-pickcls>Scegli la tua classe</button> per poter votare e firmare.`}${admin?'<br><b>Gestisci il sito:</b> il pannello è in fondo alla pagina Votazioni.':''}</p><button class="gbtn on" id="logout">Esci</button>`;
+  $('acct').innerHTML=`<p class="h5">Ciao ${esc((user.displayName||'').split(' ')[0])}!</p><p class="meta" style="margin-top:8px">${owner?'Questo è l\'account dei rappresentanti: serve a gestire il sito e a scegliere chi lo gestisce. Per votare e firmare entra con il tuo account personale.':cls?`Classe: <b>${LBL[cls]}</b>. Per correggerla scrivi ai rappresentanti.`:`<button class="lnk" data-pickcls>Scegli la tua classe</button> per poter votare e firmare.`}</p>${admin?'<a class="btn sm v" href="#votazioni" data-gopanel style="margin-top:12px">Apri il pannello dei rappresentanti</a>':''}<button class="gbtn on" id="logout">Esci</button>`;
   $('logout').onclick=()=>signOut(auth);
 }
 
@@ -151,6 +151,9 @@ async function stats(){const box=$('stats');if(!box)return;box.innerHTML='<p cla
     <p class="meta" style="margin-top:12px">${sz?'Chi manca all\'appello: chiedete ai rappresentanti di classe di girare di nuovo il link.':'Quando sapete quanti studenti ci sono in ogni classe, si vede anche chi manca, in percentuale.'} Gli iscritti sono gli account che hanno scelto la classe. Telefoni, app e notifiche sono una stima: una persona può usare più dispositivi.</p>`}
   catch(e){box.innerHTML='<p class="meta">Non riesco a contare gli iscritti adesso. Riprova tra poco.</p>';console.warn(e)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-stats]'))stats()});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-gopanel]'))return;e.preventDefault();
+  const lp=$('lPanel');if(lp)lp.hidden=true;$('lBtn').setAttribute('aria-expanded','false');
+  if(location.hash!=='#votazioni')location.hash='#votazioni';setTimeout(()=>$('adminBox').scrollIntoView({behavior:'smooth'}),350)});
 $('clsGo').onclick=async()=>{if(!pick||!user)return;$('clsGo').disabled=true;
   try{await setDoc(doc(db,'users',user.uid),{cls:pick,at:serverTimestamp()});cls=pick;$('clsDlg').close();setup();toast('Fatto! Ora puoi votare e firmare.');acct();all();if(localStorage.getItem('notif')&&notifOK&&Notification.permission==='granted')saveToken(true)}catch(e){fail(e);$('clsGo').disabled=false}};
 
