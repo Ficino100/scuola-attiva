@@ -46,7 +46,9 @@ const link=(k,id,page)=>location.origin+location.pathname+`?${k}=${id}#${page}`;
 // Clic su un link alla stessa pagina con ?p= o ?pr=: niente ricarica, si scorre all'elemento.
 document.addEventListener('click',e=>{const a=e.target.closest('a[href*="?p="],a[href*="?pr="]');if(!a||e.ctrlKey||e.metaKey)return;const u=new URL(a.href);if(u.pathname!==location.pathname)return;e.preventDefault();history.pushState(null,'',u.search+u.hash);dispatchEvent(new HashChangeEvent('hashchange'));want.delete('p');want.delete('pr');u.searchParams.forEach((v,k)=>want.set(k,v));jumped=false;jump()});
 
-let user=null,cls=null,admin=false,owner=false,admins=[];
+let user=null,cls=null,ind=null,admin=false,owner=false,admins=[];
+const IND={C:'classico',S:'scientifico'};
+const full=()=>cls?LBL[cls]+(ind?' '+IND[ind]:''):'';
 let polls=[],votes={},props=[],signs={};const subs={};
 let pFilter='tutte',pSort='firme';
 const want=new URLSearchParams(location.search);let jumped=false,authed=false;
@@ -61,11 +63,11 @@ async function login(){
 getRedirectResult(auth).catch(()=>{});
 
 onAuthStateChanged(auth,async u=>{
-  user=u;cls=null;owner=!!(u&&u.emailVerified&&(u.email||'').toLowerCase()===OWNER);admin=owner;admins=[];
+  user=u;cls=null;ind=null;owner=!!(u&&u.emailVerified&&(u.email||'').toLowerCase()===OWNER);admin=owner;admins=[];
   if(u){try{const a=await getDoc(doc(db,'config','admins'));admins=a.exists()?(a.data().emails||[]):[];if(!owner)admin=!!(u.emailVerified&&admins.includes((u.email||'').toLowerCase()))}catch(e){console.warn(e)}}
   if(u&&owner)deleteDoc(doc(db,'users',u.uid)).catch(()=>{});
-  if(u&&!owner){try{const s=await getDoc(doc(db,'users',u.uid));cls=s.exists()?s.data().cls:null}catch(e){console.warn(e)}
-    if(!cls)openCls()}
+  if(u&&!owner){try{const s=await getDoc(doc(db,'users',u.uid));cls=s.exists()?s.data().cls:null;ind=s.exists()?(s.data().ind||null):null}catch(e){console.warn(e)}
+    if(!cls)openCls();else if(LICEO.includes(cls)&&!ind)openInd()}
   authed=true;acct();all();$('adminBox').hidden=!admin;if(admin)stats();adminsUI();
 });
 const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.2z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.8-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
@@ -73,16 +75,27 @@ function acct(){setup();
   const b=$('lBtn').querySelector('span');
   if(!user){b.textContent='Accedi';$('acct').innerHTML=`<p class="h5">Accedi con Google</p><p class="meta" style="margin-top:8px">Serve per votare e firmare le proposte, una volta a testa. Basta il tuo account Google personale: sul sito non compaiono né il tuo nome né la tua email.</p><button class="gbtn on" data-login>${G}Accedi con Google</button>`;return}
   b.textContent=(user.displayName||'Account').split(' ')[0];
-  $('acct').innerHTML=`<p class="h5">Ciao ${esc((user.displayName||'').split(' ')[0])}!</p><p class="meta" style="margin-top:8px">${owner?'Questo è l\'account dei rappresentanti: serve a gestire il sito e a scegliere chi lo gestisce. Per votare e firmare entra con il tuo account personale.':cls?`Classe: <b>${LBL[cls]}</b>. Per correggerla scrivi ai rappresentanti.`:`<button class="lnk" data-pickcls>Scegli la tua classe</button> per poter votare e firmare.`}</p>${admin?'<a class="btn sm v" href="#votazioni" data-gopanel style="margin-top:12px">Apri il pannello dei rappresentanti</a>':''}<button class="gbtn on" id="logout">Esci</button>`;
+  $('acct').innerHTML=`<p class="h5">Ciao ${esc((user.displayName||'').split(' ')[0])}!</p><p class="meta" style="margin-top:8px">${owner?'Questo è l\'account dei rappresentanti: serve a gestire il sito e a scegliere chi lo gestisce. Per votare e firmare entra con il tuo account personale.':cls?`Classe: <b>${full()}</b>. Per correggerla scrivi ai rappresentanti.`:`<button class="lnk" data-pickcls>Scegli la tua classe</button> per poter votare e firmare.`}</p>${admin?'<a class="btn sm v" href="#votazioni" data-gopanel style="margin-top:12px">Apri il pannello dei rappresentanti</a>':''}<button class="gbtn on" id="logout">Esci</button>`;
   $('logout').onclick=()=>signOut(auth);
 }
 
 /* ---------- classe ---------- */
-let pick=null;
-function openCls(){if(owner)return toast(OWNMSG);const d=$('clsDlg');pick=null;$('clsGo').disabled=true;$('clsGo').textContent='Conferma';
-  $('clsGrid').innerHTML=CLS.map(([k,l])=>`<button type="button" class="chip" data-c="${k}">${l}</button>`).join('');
+let pick=null,pickI=null,indOnly=false;
+const CLSMETA='Serve per votare solo dove devi. <b>Si sceglie una volta sola</b>: se sbagli, scrivi ai rappresentanti.';
+const dlgT=(t,m)=>{const h=document.querySelector('#clsDlg .h5'),p=document.querySelector('#clsDlg > p.meta');if(h)h.textContent=t;if(p)p.innerHTML=m||CLSMETA;$('indQ').hidden=!!m};
+function goBtn(){const c=indOnly?cls:pick,need=LICEO.includes(c),ok=!!c&&(!need||!!pickI);$('clsGo').disabled=!ok;
+  $('clsGo').textContent=ok?'Confermo: '+LBL[c]+(need?' '+IND[pickI]:''):'Conferma'}
+function openCls(){if(owner)return toast(OWNMSG);const d=$('clsDlg');pick=null;pickI=null;indOnly=false;dlgT('In che classe sei?');
+  $('clsGrid').hidden=false;$('indBox').hidden=true;[...$('indGrid').children].forEach(x=>x.classList.remove('sel'));
+  $('clsGrid').innerHTML=CLS.map(([k,l])=>`<button type="button" class="chip" data-c="${k}">${l}</button>`).join('');goBtn();
   if(!d.open)d.showModal()}
-$('clsGrid').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;pick=b.dataset.c;[...$('clsGrid').children].forEach(x=>x.classList.toggle('sel',x===b));$('clsGo').disabled=false;$('clsGo').textContent='Confermo: '+LBL[pick]};
+// Chi si era iscritto prima dell'indirizzo: una sola domanda, classico o scientifico.
+function openInd(){if(owner||!cls||ind||!LICEO.includes(cls))return;const d=$('clsDlg');pickI=null;indOnly=true;dlgT(LBL[cls]+': classico o scientifico?','Una sola domanda in più, poi non te la chiediamo più. Votazioni e firme restano come sono.');
+  $('clsGrid').hidden=true;$('indBox').hidden=false;[...$('indGrid').children].forEach(x=>x.classList.remove('sel'));goBtn();
+  if(!d.open)d.showModal()}
+$('clsGrid').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;pick=b.dataset.c;[...$('clsGrid').children].forEach(x=>x.classList.toggle('sel',x===b));
+  $('indBox').hidden=!LICEO.includes(pick);if(!LICEO.includes(pick)){pickI=null;[...$('indGrid').children].forEach(x=>x.classList.remove('sel'))}goBtn()};
+$('indGrid').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;pickI=b.dataset.i;[...$('indGrid').children].forEach(x=>x.classList.toggle('sel',x===b));goBtn()};
 $('clsLater').onclick=()=>$('clsDlg').close();
 // Notifiche: "Avvisami quando si vota". Il token resta anonimo: serve solo a mandare l'avviso a questo telefono.
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -141,21 +154,25 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-unad
 
 /* ---------- pannello: quanti si sono iscritti, classe per classe ---------- */
 async function stats(){const box=$('stats');if(!box)return;box.innerHTML='<p class="meta">Conto gli iscritti…</p>';
-  try{const [s,dv]=await Promise.all([getDocs(collection(db,'users')),getDocs(collection(db,'devices')).catch(()=>null)]);const n={};s.forEach(d=>{const c=d.data().cls;n[c]=(n[c]||0)+1});
+  try{const [s,dv]=await Promise.all([getDocs(collection(db,'users')),getDocs(collection(db,'devices')).catch(()=>null)]);const n={},ni={};s.forEach(d=>{const x=d.data(),c=x.cls;n[c]=(n[c]||0)+1;if(x.ind){ni[c+x.ind]=(ni[c+x.ind]||0)+1}});
     const tot=s.size,sz=ALL.every(c=>SIZE[c])?Object.values(SIZE).reduce((a,b)=>a+b,0):0;let dev={t:0,in:0,app:0,notif:0};
     if(dv)dv.forEach(d=>{const x=d.data();dev.t++;if(x.in)dev.in++;if(x.app)dev.app++;if(x.notif)dev.notif++});
     box.innerHTML=`<div class="sh"><p class="h5">Iscritti: ${tot}${sz?` su ${sz} (${Math.round(tot*100/sz)}%)`:''}</p><button class="btn sm ghost" data-stats>Aggiorna</button></div>
     ${dv?`<div class="tiles"><div><b>${dev.t}</b><span>hanno aperto il sito</span></div><div><b>${dev.in}</b><span>hanno fatto l'accesso con Google</span></div><div><b>${dev.app}</b><span>hanno installato l'app</span></div><div><b>${dev.notif}</b><span>hanno attivato le notifiche</span></div></div>`:''}
     <ul class="stl">${CLS.map(([c,l])=>{const k=n[c]||0,z=SIZE[c],pc=z?Math.min(100,Math.round(k*100/z)):null;
-      return `<li><span>${l}</span><span class="pb"><i style="width:${pc??Math.min(100,k*4)}%"></i></span><b>${k}${z?` su ${z}`:''}</b></li>`}).join('')}</ul>
+      return `<li><span>${l}${LICEO.includes(c)&&(ni[c+'C']||ni[c+'S'])?`<small class="ind">cl. ${ni[c+'C']||0} · sc. ${ni[c+'S']||0}</small>`:''}</span><span class="pb"><i style="width:${pc??Math.min(100,k*4)}%"></i></span><b>${k}${z?` su ${z}`:''}</b></li>`}).join('')}</ul>
     <p class="meta" style="margin-top:12px">${sz?'Chi manca all\'appello: chiedete ai rappresentanti di classe di girare di nuovo il link.':'Accanto alle classi di cui sappiamo il numero c\'è «su quanti». Il totale in percentuale compare quando ci sono tutte.'} <b>Iscritti</b>: ogni persona conta una volta sola (account Google con la classe scelta). I quattro riquadri invece contano telefoni e computer: chi usa tutti e due conta due volte, quindi sono numeri indicativi.</p>`}
   catch(e){box.innerHTML='<p class="meta">Non riesco a contare gli iscritti adesso. Riprova tra poco.</p>';console.warn(e)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-stats]'))stats()});
 document.addEventListener('click',e=>{if(!e.target.closest('[data-gopanel]'))return;e.preventDefault();
   const lp=$('lPanel');if(lp)lp.hidden=true;$('lBtn').setAttribute('aria-expanded','false');
   if(location.hash!=='#votazioni')location.hash='#votazioni';setTimeout(()=>$('adminBox').scrollIntoView({behavior:'smooth'}),350)});
-$('clsGo').onclick=async()=>{if(!pick||!user)return;$('clsGo').disabled=true;
-  try{await setDoc(doc(db,'users',user.uid),{cls:pick,at:serverTimestamp()});cls=pick;$('clsDlg').close();setup();toast('Fatto! Ora puoi votare e firmare.');acct();all();if(localStorage.getItem('notif')&&notifOK&&Notification.permission==='granted')saveToken(true)}catch(e){fail(e);$('clsGo').disabled=false}};
+$('clsGo').onclick=async()=>{if(!user)return;
+  if(indOnly){if(!pickI)return;$('clsGo').disabled=true;try{await updateDoc(doc(db,'users',user.uid),{ind:pickI});ind=pickI;$('clsDlg').close();toast('Fatto, grazie!');acct()}catch(e){$('clsDlg').close();if(e.code!=='permission-denied')fail(e)}return}
+  if(!pick)return;$('clsGo').disabled=true;
+  try{const d={cls:pick,at:serverTimestamp()};if(LICEO.includes(pick)&&pickI)d.ind=pickI;
+    // Se le regole del database non conoscono ancora l'indirizzo, si salva almeno la classe: nessuno resta bloccato.
+    try{await setDoc(doc(db,'users',user.uid),d)}catch(er){if(!d.ind||er.code!=='permission-denied')throw er;delete d.ind;await setDoc(doc(db,'users',user.uid),d)}cls=pick;ind=d.ind||null;$('clsDlg').close();setup();toast('Fatto! Ora puoi votare e firmare.');acct();all();if(localStorage.getItem('notif')&&notifOK&&Notification.permission==='granted')saveToken(true)}catch(e){fail(e);$('clsGo').disabled=false}};
 
 /* ---------- dati in tempo reale ---------- */
 onSnapshot(query(collection(db,'polls'),orderBy('created','desc')),s=>{

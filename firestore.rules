@@ -27,14 +27,21 @@ service cloud.firestore {
     }
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
 
-    // Profilo: solo la classe, la vede solo il proprietario. Si sceglie una volta;
-    // per correggerla bisogna chiedere ai rappresentanti.
+    // Profilo: la classe (e per il liceo l'indirizzo, classico o scientifico), lo vede solo il proprietario.
+    // Si sceglie una volta; per correggerli bisogna chiedere ai rappresentanti.
+    function liceo() { return ['1L','2L','3L','4L','5L']; }
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || admin());
       allow create: if signedIn() && request.auth.uid == uid && !owner()
-        && request.resource.data.keys().hasOnly(['cls','at'])
-        && request.resource.data.cls in classes();
-      allow update, delete: if admin();
+        && request.resource.data.keys().hasOnly(['cls','at','ind'])
+        && request.resource.data.cls in classes()
+        && (!('ind' in request.resource.data) || (request.resource.data.ind in ['C','S'] && request.resource.data.cls in liceo()));
+      // Chi si era iscritto prima può aggiungere l'indirizzo una volta sola.
+      allow update: if admin() || (signedIn() && request.auth.uid == uid
+        && !('ind' in resource.data) && resource.data.cls in liceo()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ind'])
+        && request.resource.data.ind in ['C','S']);
+      allow delete: if admin();
     }
 
     // Votazioni: le crea chi gestisce, le leggono tutti.

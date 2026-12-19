@@ -26,7 +26,7 @@ Ogni push su `main` va online in circa un minuto. Il proprietario scrive in ital
 - `kensington-*.pdf/.webp`: numeri del giornale «I giardini di Kensington» (due all'anno, uno a quadrimestre).
 
 ## Dati su Firebase (progetto scuola-attiva-e-democratica, Firestore europe-west8)
-- `users/{uid}`: classe (`1M`–`3M`, `1L`–`5L`), scelta una volta, la cambia solo l'admin.
+- `users/{uid}`: classe (`1M`–`3M`, `1L`–`5L`) e, per il liceo, indirizzo `ind` (`C` classico, `S` scientifico: classi uniche, divise solo in alcune materie). Si scelgono una volta; chi era iscritto prima aggiunge l'indirizzo una volta sola. Li cambia solo l'admin.
 - `polls/{id}` con `votes/{uid}`: un voto per account, solo classi ammesse, `max` scelte (1–3).
 - `proposals/{id}` con `signs/{uid}`: stato `firme|esame|voto|ok|no`, risposta pubblica `r`.
 - Soglia firme: 30 del liceo (metà più uno di 58).

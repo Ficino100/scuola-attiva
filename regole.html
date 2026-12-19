@@ -32,14 +32,21 @@ service cloud.firestore {
     }
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
 
-    // Profilo: solo la classe, la vede solo il proprietario. Si sceglie una volta;
-    // per correggerla bisogna chiedere ai rappresentanti.
+    // Profilo: la classe (e per il liceo l&#x27;indirizzo, classico o scientifico), lo vede solo il proprietario.
+    // Si sceglie una volta; per correggerli bisogna chiedere ai rappresentanti.
+    function liceo() { return [&#x27;1L&#x27;,&#x27;2L&#x27;,&#x27;3L&#x27;,&#x27;4L&#x27;,&#x27;5L&#x27;]; }
     match /users/{uid} {
       allow read: if signedIn() &amp;&amp; (request.auth.uid == uid || admin());
       allow create: if signedIn() &amp;&amp; request.auth.uid == uid &amp;&amp; !owner()
-        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;cls&#x27;,&#x27;at&#x27;])
-        &amp;&amp; request.resource.data.cls in classes();
-      allow update, delete: if admin();
+        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;cls&#x27;,&#x27;at&#x27;,&#x27;ind&#x27;])
+        &amp;&amp; request.resource.data.cls in classes()
+        &amp;&amp; (!(&#x27;ind&#x27; in request.resource.data) || (request.resource.data.ind in [&#x27;C&#x27;,&#x27;S&#x27;] &amp;&amp; request.resource.data.cls in liceo()));
+      // Chi si era iscritto prima può aggiungere l&#x27;indirizzo una volta sola.
+      allow update: if admin() || (signedIn() &amp;&amp; request.auth.uid == uid
+        &amp;&amp; !(&#x27;ind&#x27; in resource.data) &amp;&amp; resource.data.cls in liceo()
+        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([&#x27;ind&#x27;])
+        &amp;&amp; request.resource.data.ind in [&#x27;C&#x27;,&#x27;S&#x27;]);
+      allow delete: if admin();
     }
 
     // Votazioni: le crea chi gestisce, le leggono tutti.
