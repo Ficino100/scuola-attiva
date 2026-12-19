@@ -170,7 +170,7 @@ function renderPolls(){
   if(!polls.length){box.innerHTML=`<div class="ballot" style="text-align:center;justify-items:center"><p class="h5">Nessuna votazione online in corso</p><p class="meta">Quando ne apriamo una, la trovi qui e in cima a ogni pagina. ${user?'':'Intanto puoi già fare l\'accesso: poi votare richiede un tocco.'}</p>${user?'':`<button class="btn" data-login>Accedi con Google</button>`}</div>`;return}
   const list=[...polls].sort((a,b)=>isOpen(b)-isOpen(a));
   // Le scelte non ancora inviate restano selezionate anche quando arrivano voti di altri.
-  const keep={};box.querySelectorAll('form.vote').forEach(f=>keep[f.dataset.p]=[...f.querySelectorAll('[name=o]:checked')].map(x=>x.value));
+  const keep={};box.querySelectorAll('form.vform').forEach(f=>keep[f.dataset.p]=[...f.querySelectorAll('[name=o]:checked')].map(x=>x.value));
   box.innerHTML=list.map(p=>{
     const vs=votes[p.id]||[],mine=myVote(p),open=isOpen(p),allowed=cls&&p.classes.includes(cls),multi=p.max>1;
     const head=`<div class="bhead"><span class="state ${open?'st-open':'st-closed'}">${open?'Aperta · chiude '+left(p.closes):'Chiusa'}</span><button class="share" data-share="p:${p.id}" aria-label="Condividi questa votazione">${SHARE}<span>Condividi</span></button></div><p class="h5">${esc(p.t)}</p>${p.d?`<p class="meta ptext">${esc(p.d)}</p>`:''}<p class="meta">Votano: <b>${who(p.classes)}</b>${open?` · fino a ${when(p.closes)}`:''}</p>`;
@@ -179,7 +179,7 @@ function renderPolls(){
       if(!user)body=`<ul class="opts one">${p.options.map(o=>`<li>${esc(o)}</li>`).join('')}</ul><button class="btn" data-login>Accedi per votare</button>`;
       else if(!cls)body=`<button class="btn" data-pickcls>Scegli la tua classe per votare</button>`;
       else if(!allowed)body=`<p class="meta">Questa votazione è riservata a ${who(p.classes)}. Tu sei in ${LBL[cls]}.</p>`;
-      else body=`<form class="vote" data-p="${p.id}">${multi?`<p class="meta"><b>Puoi scegliere fino a ${p.max} opzioni.</b></p>`:''}${p.options.map((o,i)=>`<label class="vopt"><input type="${multi?'checkbox':'radio'}" name="o" value="${i}"${multi?'':' required'}><span>${esc(o)}</span></label>`).join('')}<button class="btn" type="submit">Vota</button><p class="meta">Il voto non si può cambiare. Sul sito nessuno vede cosa hai votato.</p></form>`}
+      else body=`<form class="vform" data-p="${p.id}">${multi?`<p class="meta"><b>Puoi scegliere fino a ${p.max} opzioni.</b></p>`:''}${p.options.map((o,i)=>`<label class="vopt"><input type="${multi?'checkbox':'radio'}" name="o" value="${i}"${multi?'':' required'}><span>${esc(o)}</span></label>`).join('')}<button class="btn" type="submit">Vota</button><p class="meta">Il voto non si può cambiare. Sul sito nessuno vede cosa hai votato.</p></form>`}
     if(mine)body+=`<p class="voted">Hai votato: <b>${sel(p,mine).map(i=>esc(p.options[i])).join(', ')}</b> ✓</p>`;
     if(mine||!open||admin)body+=(open&&admin&&!mine?'<p class="meta"><b>Risultati parziali:</b> finché la votazione è aperta li vedete voi e chi ha già votato.</p>':'')+bars(p,vs);
     else if(open)body+=`<p class="meta">${vs.length} ${vs.length===1?'persona ha':'persone hanno'} già votato. I risultati compaiono dopo il tuo voto.</p>`;
@@ -187,9 +187,9 @@ function renderPolls(){
     if(!open||admin)body+=vs.length?`<button class="btn sm v story" data-story="${p.id}">Condividi i risultati</button>`:'';
     if(admin)body+=`<div class="adm"><button class="btn sm" data-toggle="${p.id}">${p.open?'Chiudi ora':'Riapri per 7 giorni'}</button><button class="btn sm red" data-del="${p.id}">Elimina</button></div>`;
     return `<div class="ballot${open&&!mine?' hot':''}" id="poll-${p.id}">${head}${body}</div>`}).join('');
-  box.querySelectorAll('form.vote').forEach(f=>{const k=keep[f.dataset.p];if(!k)return;f.querySelectorAll('[name=o]').forEach(x=>x.checked=k.includes(x.value));const p=polls.find(x=>x.id===f.dataset.p);if(p.max>1&&k.length>=p.max)f.querySelectorAll('[name=o]:not(:checked)').forEach(x=>x.disabled=true)});
+  box.querySelectorAll('form.vform').forEach(f=>{const k=keep[f.dataset.p];if(!k)return;f.querySelectorAll('[name=o]').forEach(x=>x.checked=k.includes(x.value));const p=polls.find(x=>x.id===f.dataset.p);if(p.max>1&&k.length>=p.max)f.querySelectorAll('[name=o]:not(:checked)').forEach(x=>x.disabled=true)});
 }
-document.addEventListener('submit',async e=>{const f=e.target.closest('form.vote');if(!f)return;e.preventDefault();
+document.addEventListener('submit',async e=>{const f=e.target.closest('form.vform');if(!f)return;e.preventDefault();
   const p=polls.find(x=>x.id===f.dataset.p);if(!p)return;
   const picked=[...f.querySelectorAll('[name=o]:checked')].map(x=>+x.value);
   if(!picked.length)return toast('Scegli almeno un\'opzione.');
@@ -198,7 +198,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('form.vote
   f.querySelector('button').disabled=true;
   const data=p.max>1?{os:picked,cls,at:serverTimestamp()}:{o:picked[0],cls,at:serverTimestamp()};
   try{await setDoc(doc(db,'polls',p.id,'votes',user.uid),data);toast('Voto registrato. Grazie!');SAD.offerInstall&&setTimeout(()=>SAD.offerInstall(true),1500)}catch(er){fail(er);f.querySelector('button').disabled=false}});
-document.addEventListener('change',e=>{const f=e.target.closest('form.vote');if(!f||e.target.type!=='checkbox')return;
+document.addEventListener('change',e=>{const f=e.target.closest('form.vform');if(!f||e.target.type!=='checkbox')return;
   const p=polls.find(x=>x.id===f.dataset.p),n=f.querySelectorAll('[name=o]:checked').length;
   f.querySelectorAll('[name=o]:not(:checked)').forEach(x=>x.disabled=n>=p.max)});
 
