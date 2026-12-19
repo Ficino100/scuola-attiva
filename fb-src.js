@@ -130,7 +130,7 @@ function ping(){if(owner)return;try{let id=localStorage.getItem('dev');if(!id){i
 /* ---------- pannello: chi gestisce il sito (lo cambia solo l'account dei rappresentanti) ---------- */
 function adminsUI(){const box=$('admins');if(!box)return;box.hidden=!owner;if(!owner)return;
   box.innerHTML=`<p class="h5">Chi gestisce il sito</p><p class="meta" style="margin-top:6px">Aggiungi l'email Google <b>personale</b> di ogni rappresentante: con quella vota come tutti e in più vede questo pannello. Solo questo account può cambiare l'elenco.</p>
-  <ul class="adl">${admins.length?admins.map(m=>`<li><span>${esc(m)}</span><button class="lnk" data-unadm="${esc(m)}">Togli</button></li>`).join(''):'<li class="meta">Per ora nessuno: gestisce solo questo account.</li>'}</ul>
+  <ul class="adl">${admins.length?admins.map(m=>`<li><span>${esc(m)}</span><button class="lnk" data-unadm="${esc(m)}">Togli</button></li>`).join(''):'<li class="meta">Per ora il sito lo gestisce solo l\'account dei rappresentanti. Aggiungi qui sotto le vostre email.</li>'}</ul>
   <form id="admForm" class="adf"><input type="email" name="m" required placeholder="nome.cognome@gmail.com" aria-label="Email da autorizzare"><button class="btn sm">Aggiungi</button></form>`}
 async function saveAdmins(list){try{await setDoc(doc(db,'config','admins'),{emails:list});admins=list;adminsUI();return true}catch(e){fail(e);return false}}
 document.addEventListener('submit',async e=>{if(e.target.id!=='admForm')return;e.preventDefault();const m=e.target.m.value.trim().toLowerCase();
