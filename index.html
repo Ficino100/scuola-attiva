@@ -17,7 +17,7 @@
 <meta property="og:locale" content="it_IT">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://scuola-attiva-e-democratica.github.io/">
-<meta name="sad-version" content="20261219144511">
+<meta name="sad-version" content="20261219145807">
 <meta name="description" content="Lo spazio digitale degli studenti del Marsilio Ficino di Figline e Incisa Valdarno: votazioni, proposte, giornale, eventi e il programma dei rappresentanti.">
 <meta name="theme-color" content="#0066CC">
 <link rel="manifest" href="manifest.webmanifest">
@@ -743,13 +743,13 @@ const FEATS=[
 const PROG=[
  ['I','Partecipazione',[['ok','**Sportello sempre aperto:** parla con i rappresentanti quando vuoi'],['wip','**Bacheca in corridoio** per proposte e segnalazioni'],['wip','**Questionario anonimo** sul benessere, due volte l\'anno'],['wip','**Gita e decisioni importanti** scelte da voi, con sondaggi nei gruppi di classe'],['wip','**Diritto di proposta:** con le firme del 50% + 1 degli studenti, il Consiglio d\'istituto deve rispondere entro 30 giorni']]],
  ['II','Didattica e orientamento',[['wip','**Massimo 2** tra verifiche e interrogazioni al giorno, **3 compiti** in classe a settimana'],['todo','**Riscontro anonimo** e costruttivo sulle lezioni'],['todo','**Lezioni a parti invertite:** spieghi tu un argomento che ti appassiona'],['todo','**Assemblee di attualità** con ospiti scelti anche da noi'],['todo','**Orientamento universitario serio**, con l\'Università di Firenze ed ex studenti'],['todo','**Olimpiadi interne** di matematica, cultura generale e scacchi'],['todo','Le attività che organizzi **riconosciute nel curriculum**']]],
- ['III','Benessere e spazi',[['wip','**Ping pong accessibile a tutti:** racchette nuove già comprate. Con la colletta anche biliardino e profumatori nei bagni'],['wip','**Colletta annuale** (massimo 5 €) per i progetti decisi da voi'],['ok','**Aula relax a turni:** ogni classe almeno un giorno a settimana'],['todo','**Angolo biblioteca** per prendere e lasciare libri'],['todo','**Incontri in classe con lo psicologo** della scuola']]],
+ ['III','Benessere e spazi',[['wip','**Ping pong accessibile a tutti:** racchette nuove già comprate, arrivano a scuola con la raccolta delle quote. Con la colletta anche biliardino e profumatori nei bagni'],['wip','**Colletta annuale** (massimo 5 €) per i progetti decisi da voi'],['ok','**Aula relax a turni:** ogni classe almeno un giorno a settimana'],['todo','**Angolo biblioteca** per prendere e lasciare libri'],['todo','**Incontri in classe con lo psicologo** della scuola']]],
  ['IV','Attività culturali',[['wip','**Cineforum di attualità:** più film in contemporanea, scegli tu la sala'],['todo','**Forum di attualità:** una giornata di conferenze e confronto'],['wip','**Giornalino** «I giardini di Kensington» online'],['todo','**Sezione giovani** al Festival della Cultura Umanistica']]],
  ['V','Centenario ed eventi',[['wip','**Concorso di decorazioni natalizie** e pranzo a scuola il 23 dicembre'],['todo','**Mostra o documentario** sui cento anni della scuola'],['todo','**Spettacolo teatrale** del centenario'],['wip','**Notte bianca gratuita:** cinema, musica, giochi e teatro'],['todo','**Capsula del tempo** da riaprire nel 2046']]],
  ['VI','Solidarietà',[['todo','**Volontariato** in oratorio e nelle strutture vicine'],['todo','**Fondo di solidarietà** perché nessuno resti escluso dalle gite'],['todo','**Borse di studio** «Adotta uno studente»'],['todo','**Mercatino dei libri usati** a metà prezzo, a fine maggio']]]];
 const ST={ok:['Fatto','b-ok'],wip:['In corso','b-wip'],todo:['Da avviare','b-todo']};
 const ONSITE={1:'#contatti',2:'#proposte',4:'#votazioni',5:'#proposte',18:'#votazioni',20:'#giornale',22:'#eventi'};
-const DONE=[['ok','Sportello aperto tutti i giorni all\'intervallo'],['ok','Racchette nuove per il ping pong'],['ok','Aula relax a turni, una classe al giorno'],['ok','Concorso natalizio approvato dalla direzione'],['wip','Colletta per biliardino e profumatori, fino al 15 gennaio'],['wip','Bacheca Idee e segnalazioni: stiamo liberando lo spazio']];
+const DONE=[['ok','Sportello aperto tutti i giorni all\'intervallo'],['wip','Racchette nuove: comprate, arrivano a scuola con la raccolta delle quote'],['ok','Aula relax a turni, una classe al giorno'],['ok','Concorso natalizio approvato dalla direzione'],['wip','Colletta per biliardino e profumatori, fino al 15 gennaio'],['wip','Bacheca Idee e segnalazioni: stiamo liberando lo spazio']];
 const BG=(id)=>`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2A6B"/><stop offset=".55" stop-color="#1E4FB8"/><stop offset="1" stop-color="#5B3FC4"/></linearGradient><radialGradient id="h${id}" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="400" height="200" fill="url(#g${id})"/><ellipse cx="200" cy="110" rx="190" ry="110" fill="url(#h${id})"/>`;
 const W='<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="';
 const ILL={
@@ -806,9 +806,9 @@ ${Array.from({length:15},(_,k)=>{const c=k%5,r=Math.floor(k/5),x=-78+c*34,y=-26+
 </svg>`};
 const NEWS=[
  {d:'Dicembre 2026',t:'Colletta per il biliardino e i profumatori',x:'6 € a testa, solo per chi non li ha versati l\'anno scorso, entro venerdì 15 gennaio. È volontaria e aperta anche alle medie. Dai la quota al tuo rappresentante di classe: la porta in segreteria, che firma una ricevuta. In bacheca ogni spesa, con gli scontrini. Il biliardino è già approvato dal Consiglio d\'istituto.',ill:'biliardino',art:'burst'},
- {d:'Dicembre 2026',t:'Aula relax: i turni',x:'All\'intervallo l\'aula è di una classe al giorno: lunedì le medie, martedì la 1ª liceo, mercoledì 2ª e 3ª insieme, giovedì la 5ª, venerdì la 4ª. Se la classe del giorno non la usa, il diritto passa a quella del giorno dopo. Racchette e palline tornano al loro posto prima della campanella.',ill:'relax',art:'converge'},
+ {d:'Dicembre 2026',t:'Aula relax: i turni',x:'All\'intervallo l\'aula è di una classe al giorno: lunedì le medie, martedì la 1ª liceo, mercoledì 2ª e 3ª insieme, giovedì la 5ª, venerdì la 4ª. Se la classe del giorno non la usa, il diritto passa a quella del giorno dopo. Il materiale torna al suo posto prima della campanella.',ill:'relax',art:'converge'},
  {d:'Novembre 2026',t:'Sportello dei rappresentanti aperto',x:'Tutti i giorni all\'intervallo, nell\'aula della quinta liceo. Chi ha un problema, una proposta o una domanda può venire lì e ci trova. Niente prof: ci siamo solo noi.',ill:'sportello',art:'waves'},
- {d:'Novembre 2026',t:'Racchette nuove per il ping pong',x:'Sono arrivate racchette e palline nuove. Il tavolo c\'era già: ora il ping pong è davvero per tutti.',ill:'racchette',art:'flow'},
+ {d:'Dicembre 2026',t:'Racchette nuove per il ping pong',x:'Racchette e palline nuove sono già state comprate: arrivano a scuola quando sarà completata la raccolta delle quote della colletta. Il tavolo c\'è già.',ill:'racchette',art:'flow'},
  {d:'Novembre 2026',t:'Calendario delle prove in ogni classe',x:'Prima di fissare una verifica o un\'interrogazione programmata, i prof la segnano sul calendario appeso in classe: massimo due prove al giorno, visibili a tutti i docenti.',ill:'calendario',art:'net'}];
 const EVENTS=[
  {d:'2026-12-18',t:'Ultimo giorno per il pranzo del 23',w:'Venerdì mattina',x:'Adesione e quota di 10 € a persona.'},
@@ -929,6 +929,6 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|clau
   setInterval(()=>{if(document.visibilityState==='visible')check()},6e5);})();
 }
 </script>
-<script type="module" src="fb.js?v=20261219144511"></script>
+<script type="module" src="fb.js?v=20261219145807"></script>
 </body>
 </html>
