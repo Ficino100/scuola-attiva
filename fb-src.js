@@ -15,7 +15,7 @@ const CLS=[['1M','1ª media'],['2M','2ª media'],['3M','3ª media'],['1L','1ª l
 const LBL=Object.fromEntries(CLS);
 const ALL=CLS.map(c=>c[0]),LICEO=['1L','2L','3L','4L','5L'],MEDIE=['1M','2M','3M'];
 // Quanti studenti ci sono in ogni classe: se lo inserite, la partecipazione si vede in percentuale.
-const SIZE={};
+const SIZE={'2L':7,'3L':8,'4L':10,'5L':22}; // mancano 1ª liceo e medie (da confermare)
 const FIRME=30; // metà più uno dei 58 studenti del liceo
 const MAXOPT=20;
 const ST={firme:['Raccolta firme','st-open'],esame:['Al Consiglio d\'istituto','st-soon'],voto:['In votazione','st-open'],ok:['Approvata','st-done'],no:['Respinta','st-closed']};
@@ -142,13 +142,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-unad
 /* ---------- pannello: quanti si sono iscritti, classe per classe ---------- */
 async function stats(){const box=$('stats');if(!box)return;box.innerHTML='<p class="meta">Conto gli iscritti…</p>';
   try{const [s,dv]=await Promise.all([getDocs(collection(db,'users')),getDocs(collection(db,'devices')).catch(()=>null)]);const n={};s.forEach(d=>{const c=d.data().cls;n[c]=(n[c]||0)+1});
-    const tot=s.size,sz=Object.values(SIZE).reduce((a,b)=>a+b,0);let dev={t:0,in:0,app:0,notif:0};
+    const tot=s.size,sz=ALL.every(c=>SIZE[c])?Object.values(SIZE).reduce((a,b)=>a+b,0):0;let dev={t:0,in:0,app:0,notif:0};
     if(dv)dv.forEach(d=>{const x=d.data();dev.t++;if(x.in)dev.in++;if(x.app)dev.app++;if(x.notif)dev.notif++});
     box.innerHTML=`<div class="sh"><p class="h5">Iscritti: ${tot}${sz?` su ${sz} (${Math.round(tot*100/sz)}%)`:''}</p><button class="btn sm ghost" data-stats>Aggiorna</button></div>
     ${dv?`<div class="tiles"><div><b>${dev.t}</b><span>hanno aperto il sito</span></div><div><b>${dev.in}</b><span>hanno fatto l'accesso con Google</span></div><div><b>${dev.app}</b><span>hanno installato l'app</span></div><div><b>${dev.notif}</b><span>hanno attivato le notifiche</span></div></div>`:''}
     <ul class="stl">${CLS.map(([c,l])=>{const k=n[c]||0,z=SIZE[c],pc=z?Math.min(100,Math.round(k*100/z)):null;
       return `<li><span>${l}</span><span class="pb"><i style="width:${pc??Math.min(100,k*4)}%"></i></span><b>${k}${z?` su ${z}`:''}</b></li>`}).join('')}</ul>
-    <p class="meta" style="margin-top:12px">${sz?'Chi manca all\'appello: chiedete ai rappresentanti di classe di girare di nuovo il link.':'Quando sapete quanti studenti ci sono in ogni classe, si vede anche chi manca, in percentuale.'} <b>Iscritti</b>: ogni persona conta una volta sola (account Google con la classe scelta). I quattro riquadri invece contano telefoni e computer: chi usa tutti e due conta due volte, quindi sono numeri indicativi.</p>`}
+    <p class="meta" style="margin-top:12px">${sz?'Chi manca all\'appello: chiedete ai rappresentanti di classe di girare di nuovo il link.':'Accanto alle classi di cui sappiamo il numero c\'è «su quanti». Il totale in percentuale compare quando ci sono tutte.'} <b>Iscritti</b>: ogni persona conta una volta sola (account Google con la classe scelta). I quattro riquadri invece contano telefoni e computer: chi usa tutti e due conta due volte, quindi sono numeri indicativi.</p>`}
   catch(e){box.innerHTML='<p class="meta">Non riesco a contare gli iscritti adesso. Riprova tra poco.</p>';console.warn(e)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-stats]'))stats()});
 document.addEventListener('click',e=>{if(!e.target.closest('[data-gopanel]'))return;e.preventDefault();
